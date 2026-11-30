@@ -1,1 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="Yousif Al Gailani — ingénierie logicielle, intelligence artificielle et création de produits numériques utiles.">
+  <title>Yousif Al Gailani — IA, logiciel & produits numériques</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ed;
+      --ink: #171a17;
+      --muted: #686c63;
+      --line: #d8d8cc;
+      --green: #c6f36a;
+      --green-dark: #25391b;
+      --blue: #c9d8ff;
+      --orange: #ffb68d;
+      --panel: #eeece4;
+      --max: 1160px;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    ::selection { background: var(--green); color: var(--ink); }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgb(245 243 237 / 88%); border-bottom: 1px solid rgb(216 216 204 / 70%); backdrop-filter: blur(16px); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--green); font-family: var(--mono); font-size: 12px; }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
+    .nav-cta, .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--ink); border-radius: 999px; padding: 12px 17px; background: var(--ink); color: white; font-size: 12px; font-weight: 700; transition: transform .2s ease, background .2s ease; }
+    .nav-cta:hover, .button:hover { background: #30352f; transform: translateY(-2px); }
+    .button.light { background: transparent; color: var(--ink); }
+    .button.light:hover { background: white; }
+    .arrow { font-size: 16px; line-height: 10px; }
+    .menu-button { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+    .hero { padding: 87px 0 86px; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(42px, 8vw, 105px); }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 600 11px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 23px; height: 2px; background: var(--green-dark); }
+    h1 { max-width: 680px; margin: 22px 0 22px; font-size: clamp(48px, 7vw, 82px); line-height: .99; letter-spacing: -.075em; font-weight: 780; }
+    h1 .accent { color: #526c37; }
+    .hero-copy { max-width: 530px; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .hero-copy strong { color: var(--ink); font-weight: 700; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 28px; }
+    .hero-meta { display: flex; align-items: center; gap: 12px; margin-top: 32px; color: var(--muted); font-size: 11px; }
+    .availability { width: 8px; height: 8px; border-radius: 50%; background: #75a63b; box-shadow: 0 0 0 4px rgb(117 166 59 / 13%); }
+    .hero-art { position: relative; min-height: 410px; display: grid; place-items: center; }
+    .art-halo { position: absolute; width: min(390px, 88%); aspect-ratio: 1; border-radius: 50%; background: #e8e7dc; }
+    .art-orbit { position: absolute; width: min(350px, 82%); aspect-ratio: 1; border: 1px solid #c9cbbb; border-radius: 50%; transform: rotate(-19deg) scaleY(.77); }
+    .art-orbit::before, .art-orbit::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--green-dark); }
+    .art-orbit::before { left: 7%; top: 52%; }
+    .art-orbit::after { right: 10%; top: 17%; background: #ec8857; }
+    .art-card { position: relative; z-index: 1; width: min(335px, 88%); padding: 23px; border: 1px solid #333b2c; border-radius: 19px; background: #1b2019; color: white; box-shadow: 0 22px 70px rgb(31 35 26 / 19%); transform: rotate(2deg); }
+    .art-card-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgb(255 255 255 / 13%); color: #b7bead; font: 10px var(--mono); }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 6px; height: 6px; border-radius: 50%; background: #707668; }
+    .art-label { margin: 21px 0 7px; color: var(--green); font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .art-title { margin: 0; font-size: 23px; letter-spacing: -.045em; }
+    .art-sub { margin: 8px 0 20px; color: #aeb4a5; font-size: 11px; line-height: 1.6; }
+    .flow { display: grid; grid-template-columns: 1fr 17px 1fr 17px 1fr; align-items: center; gap: 5px; }
+    .flow-box { padding: 11px 5px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 9px; color: #e9ecdf; text-align: center; font: 9px var(--mono); }
+    .flow-arrow { color: var(--green); text-align: center; }
+    .art-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; color: #98a08f; font: 9px var(--mono); }
+    .art-chip { padding: 7px 9px; border-radius: 999px; background: var(--green); color: var(--ink); font-weight: 700; }
+    .floating-note { position: absolute; right: 1%; bottom: 12%; z-index: 2; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 10px 25px rgb(23 26 23 / 8%); font: 10px var(--mono); transform: rotate(-4deg); }
+    .floating-note strong { display: block; margin-bottom: 4px; color: var(--green-dark); font-size: 13px; }
+    .proof-strip { display: grid; grid-template-columns: 1.2fr repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .proof-intro, .proof-item { padding: 24px 18px; }
+    .proof-intro { padding-left: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .proof-item { border-left: 1px solid var(--line); }
+    .proof-item b { display: block; margin-bottom: 5px; font-size: 12px; }
+    .proof-item span { color: var(--muted); font-size: 10px; }
+    section.content-section { padding: 112px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
+    .section-kicker { color: #526c37; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    h2 { max-width: 700px; margin: 13px 0 0; font-size: clamp(35px, 5vw, 53px); line-height: 1.03; letter-spacing: -.065em; }
+    .section-desc { max-width: 330px; margin: 0 0 4px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .project { display: flex; min-height: 410px; flex-direction: column; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: #f9f8f3; transition: transform .25s ease, box-shadow .25s ease; }
+    .project:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgb(23 26 23 / 7%); }
+    .project-art { position: relative; min-height: 180px; display: grid; place-items: center; overflow: hidden; border-radius: 11px; }
+    .project-art.sport { background: var(--blue); }
+    .project-art.game { background: var(--orange); }
+    .project-art.market { background: var(--green); }
+    .project-number { position: absolute; top: 13px; left: 14px; color: rgb(23 26 23 / 56%); font: 10px var(--mono); }
+    .visual-sport { width: 74%; height: 103px; padding: 12px; border: 1px solid rgb(23 26 23 / 18%); border-radius: 11px; background: rgb(255 255 255 / 65%); transform: rotate(-3deg); }
+    .mini-line { display: flex; justify-content: space-between; color: #5e6573; font: 8px var(--mono); }
+    .chart { display: flex; align-items: end; gap: 7px; height: 50px; padding: 6px 4px 0; border-bottom: 1px solid #b6bfce; }
+    .chart i { flex: 1; border-radius: 4px 4px 0 0; background: #3f557a; }
+    .chart i:nth-child(1) { height: 35%; }.chart i:nth-child(2) { height: 56%; }.chart i:nth-child(3) { height: 48%; }.chart i:nth-child(4) { height: 76%; }.chart i:nth-child(5) { height: 63%; }.chart i:nth-child(6) { height: 91%; }
+    .visual-game { position: relative; width: 83px; height: 116px; border: 5px solid #21211e; border-radius: 18px; background: #27231f; box-shadow: 12px 9px 0 rgb(23 26 23 / 12%); transform: rotate(6deg); }
+    .visual-game::before { content: ""; position: absolute; inset: 10px 7px 13px; border-radius: 7px; background: linear-gradient(145deg, #d4eb84, #6b9a69 55%, #577db2); }
+    .game-ball { position: absolute; z-index: 1; top: 38px; left: 27px; width: 19px; height: 19px; border: 4px solid white; border-radius: 50%; box-shadow: 0 2px 10px rgb(0 0 0 / 30%); }
+    .visual-market { width: 75%; padding: 13px; border: 1px solid rgb(23 26 23 / 19%); border-radius: 11px; background: rgb(255 255 255 / 67%); transform: rotate(2deg); }
+    .market-row { display: grid; grid-template-columns: 1fr 50px 38px; gap: 9px; padding: 7px 0; border-bottom: 1px solid rgb(23 26 23 / 10%); color: #48503d; font: 8px var(--mono); }
+    .market-row:first-child { color: #6f7765; font-size: 7px; text-transform: uppercase; }
+    .market-row:last-child { border: 0; }
+    .project-body { display: flex; flex: 1; flex-direction: column; padding: 19px 4px 3px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+    .tag { padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 9px var(--mono); }
+    .project h3 { margin: 0 0 9px; font-size: 20px; letter-spacing: -.045em; }
+    .project p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .project-outcome { margin-top: auto; padding-top: 20px; color: var(--green-dark); font-size: 10px; font-weight: 700; }
+    .approach { background: #1b2019; color: white; }
+    .approach .section-kicker { color: var(--green); }
+    .approach .section-desc { color: #aeb4a5; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgb(255 255 255 / 19%); }
+    .step { padding: 27px 24px 8px 0; }
+    .step + .step { padding-left: 24px; border-left: 1px solid rgb(255 255 255 / 19%); }
+    .step-no { color: var(--green); font: 11px var(--mono); }
+    .step h3 { margin: 23px 0 10px; font-size: 21px; letter-spacing: -.04em; }
+    .step p { max-width: 290px; margin: 0; color: #aeb4a5; font-size: 12px; line-height: 1.75; }
+    .profile-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 80px; }
+    .profile-note { max-width: 380px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .profile-note strong { color: var(--ink); }
+    .timeline { border-top: 1px solid var(--line); }
+    .timeline-item { display: grid; grid-template-columns: 120px 1fr; gap: 22px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .timeline-label { color: var(--muted); font: 10px var(--mono); }
+    .timeline-item h3 { margin: 0 0 7px; font-size: 16px; letter-spacing: -.03em; }
+    .timeline-item p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+    .skill { padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; }
+    .contact { padding: 58px; border-radius: 22px; background: var(--green); }
+    .contact-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 26px; }
+    .contact h2 { max-width: 660px; font-size: clamp(39px, 6vw, 66px); }
+    .contact p { max-width: 460px; margin: 18px 0 0; color: #35452a; font-size: 14px; line-height: 1.7; }
+    .contact-mark { flex: 0 0 auto; display: grid; place-items: center; width: 55px; height: 55px; border: 1px solid rgb(23 26 23 / 25%); border-radius: 50%; font-size: 25px; }
+    .contact-edit { margin-top: 27px; padding-top: 15px; border-top: 1px solid rgb(23 26 23 / 22%); color: #435336; font: 10px/1.6 var(--mono); }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 27px 0 35px; color: var(--muted); font-size: 10px; }
+    footer strong { color: var(--ink); }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 25px; padding-top: 68px; }
+      .hero-art { min-height: 350px; }
+      .proof-strip { grid-template-columns: repeat(3, 1fr); }
+      .proof-intro { grid-column: 1 / -1; padding: 20px 0 12px; }
+      .proof-item:first-of-type { border-left: 0; }
+      .projects { grid-template-columns: 1fr 1fr; }
+      .project:last-child { grid-column: 1 / -1; }
+      .project:last-child .project-art { min-height: 160px; }
+      .profile-grid { gap: 35px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(var(--max), calc(100% - 34px)); }
+      .nav { min-height: 66px; }
+      .nav-cta { display: none; }
+      .menu-button { display: grid; place-items: center; }
+      .nav-links { display: none; position: absolute; top: 65px; left: 0; right: 0; padding: 10px 17px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+      .nav-links.open { display: flex; align-items: stretch; flex-direction: column; gap: 0; }
+      .nav-links a { padding: 13px 4px; border-bottom: 1px solid var(--line); }
+      h1 { font-size: clamp(48px, 14vw, 70px); }
+      .hero { padding: 57px 0 60px; }
+      .hero-copy { font-size: 14px; }
+      .hero-art { min-height: 315px; margin-inline: -5px; }
+      .art-card { padding: 19px; }
+      .floating-note { right: 0; bottom: 7%; }
+      .proof-strip { grid-template-columns: 1fr; }
+      .proof-intro { grid-column: auto; }
+      .proof-item, .proof-item:first-of-type { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; padding: 15px 0; border-top: 1px solid var(--line); border-left: 0; }
+      .proof-item b { margin: 0; }
+      section.content-section { padding: 78px 0; }
+      .section-head { display: block; margin-bottom: 28px; }
+      .section-desc { margin-top: 16px; }
+      .projects { grid-template-columns: 1fr; }
+      .project, .project:last-child { grid-column: auto; min-height: 390px; }
+      .project-art, .project:last-child .project-art { min-height: 180px; }
+      .steps { grid-template-columns: 1fr; }
+      .step, .step + .step { padding: 22px 0; border-left: 0; border-bottom: 1px solid rgb(255 255 255 / 19%); }
+      .step h3 { margin-top: 12px; }
+      .profile-grid { grid-template-columns: 1fr; gap: 27px; }
+      .timeline-item { grid-template-columns: 1fr; gap: 8px; }
+      .contact { padding: 34px 25px; }
+      .contact-top { gap: 15px; }
+      .contact-mark { width: 42px; height: 42px; font-size: 18px; }
+      footer { flex-direction: column; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#accueil" aria-label="Yousif Al Gailani, accueil">
+        <span class="brand-mark">YA</span><span>Yousif Al Gailani</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navigation principale">
+        <a href="#projets">Projets</a><a href="#approche">Approche</a><a href="#parcours">Parcours</a>
+      </nav>
+      <a class="nav-cta" href="#contact">Échanger <span class="arrow">↗</span></a>
+      <button class="menu-button" id="menuButton" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </header>
 
+  <main id="accueil">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow">IA · logiciel · produits numériques</div>
+          <h1 id="hero-title">Je transforme les idées en <span class="accent">outils utiles.</span></h1>
+          <p class="hero-copy">Je suis <strong>Yousif Al Gailani</strong>, ingénieur orienté intelligence artificielle et développement logiciel. J’aime relier la technique aux usages pour créer des expériences simples, solides et concrètes.</p>
+          <div class="hero-actions">
+            <a class="button" href="#projets">Voir les projets <span class="arrow">↓</span></a>
+            <a class="button light" href="#parcours">Mon parcours <span class="arrow">↗</span></a>
+          </div>
+          <div class="hero-meta"><span class="availability" aria-hidden="true"></span><span>Disponible pour de nouvelles opportunités et collaborations</span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration d’une idée transformée en solution logicielle">
+          <div class="art-halo"></div><div class="art-orbit"></div>
+          <div class="art-card">
+            <div class="art-card-head"><span>YAG / LAB</span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="art-label">De l’idée à l’usage</div>
+            <h2 class="art-title">Construire avec intention.</h2>
+            <p class="art-sub">Une bonne solution commence par le bon problème — et finit entre les mains des bonnes personnes.</p>
+            <div class="flow"><div class="flow-box">PROBLÈME</div><div class="flow-arrow">→</div><div class="flow-box">CODE</div><div class="flow-arrow">→</div><div class="flow-box">IMPACT</div></div>
+            <div class="art-footer"><span>PYTHON · IA · C#</span><span class="art-chip">EN CONSTRUCTION ↗</span></div>
+          </div>
+          <div class="floating-note"><strong>Curiosité, puis méthode.</strong>La technique au service du réel.</div>
+        </div>
+      </section>
+
+      <div class="proof-strip" aria-label="Domaines de travail">
+        <div class="proof-intro">Des compétences complémentaires<br>pour passer de l’analyse à la réalisation.</div>
+        <div class="proof-item"><b>Intelligence artificielle</b><span>Machine learning · données</span></div>
+        <div class="proof-item"><b>Développement logiciel</b><span>Python · C · C++</span></div>
+        <div class="proof-item"><b>Expériences interactives</b><span>C# · Unity · mobile</span></div>
+      </div>
+    </div>
+
+    <section class="content-section" id="projets">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="section-kicker">Sélection · 01</div><h2>Des projets où la technique rencontre un besoin.</h2></div>
+          <p class="section-desc">Trois terrains d’exploration, avec un même fil conducteur : comprendre le contexte, concevoir une réponse et la rendre facile à utiliser.</p>
+        </div>
+        <div class="projects">
+          <article class="project">
+            <div class="project-art sport" aria-hidden="true"><span class="project-number">01 / DATA</span><div class="visual-sport"><div class="mini-line"><span>PROGRESSION</span><span>ACTIVITÉ</span></div><div class="chart"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+            <div class="project-body"><div class="tags"><span class="tag">PYTHON</span><span class="tag">ANALYSE</span><span class="tag">SPORT</span></div><h3>Suivi sportif & progression</h3><p>Un outil pour suivre la charge d’entraînement, le volume et les progrès au fil des semaines, avec des indicateurs pensés pour aider à ajuster sa pratique.</p><div class="project-outcome">Rendre les progrès visibles et compréhensibles ↗</div></div>
+          </article>
+          <article class="project">
+            <div class="project-art game" aria-hidden="true"><span class="project-number">02 / INTERACTION</span><div class="visual-game"><span class="game-ball"></span></div></div>
+            <div class="project-body"><div class="tags"><span class="tag">C#</span><span class="tag">UNITY</span><span class="tag">MOBILE</span></div><h3>Prototype de jeu mobile</h3><p>Une expérience interactive imaginée pour le tactile : mécaniques de jeu, contrôles et scripts C# assemblés dans Unity.</p><div class="project-outcome">Transformer une mécanique en expérience ↗</div></div>
+          </article>
+          <article class="project">
+            <div class="project-art market" aria-hidden="true"><span class="project-number">03 / E-COMMERCE</span><div class="visual-market"><div class="market-row"><span>OPPORTUNITÉ</span><span>DEMANDE</span><span>MARCHÉ</span></div><div class="market-row"><span>Produit A</span><span>Élevée</span><span>Amazon</span></div><div class="market-row"><span>Produit B</span><span>Stable</span><span>Cdiscount</span></div><div class="market-row"><span>Produit C</span><span>À étudier</span><span>Marché</span></div></div></div>
+            <div class="project-body"><div class="tags"><span class="tag">DATA</span><span class="tag">JUNGLE SCOUT</span><span class="tag">MARKETPLACES</span></div><h3>Analyse de marché e-commerce</h3><p>Recherche de produits et lecture des opportunités à partir des données de marché, avec un intérêt pour les plateformes Amazon et Cdiscount.</p><div class="project-outcome">Faire parler les données avant de décider ↗</div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section approach" id="approche">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="section-kicker">Ma façon d’avancer · 02</div><h2>Du problème à une solution que l’on peut vraiment utiliser.</h2></div>
+          <p class="section-desc">La qualité du résultat dépend autant des bonnes questions que du code. Je garde chaque étape lisible et orientée vers l’usage.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><span class="step-no">01 — COMPRENDRE</span><h3>Clarifier le besoin</h3><p>Identifier les personnes concernées, le problème à résoudre et les contraintes qui comptent.</p></article>
+          <article class="step"><span class="step-no">02 — CONSTRUIRE</span><h3>Choisir la bonne approche</h3><p>Découper le sujet, tester les idées utiles et choisir les outils adaptés au contexte.</p></article>
+          <article class="step"><span class="step-no">03 — AMÉLIORER</span><h3>Soigner l’expérience</h3><p>Vérifier que le résultat est compréhensible, fluide et prêt à évoluer avec les retours.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="parcours">
+      <div class="wrap profile-grid">
+        <div>
+          <div class="section-kicker">Profil · 03</div><h2>Une base informatique, une curiosité tournée vers l’avenir.</h2>
+          <p class="profile-note">Mon parcours associe <strong>informatique, intelligence artificielle et création interactive</strong>. J’aime apprendre vite, structurer les idées et passer à la réalisation.</p>
+          <div class="skills" aria-label="Compétences"><span class="skill">Python</span><span class="skill">Machine learning</span><span class="skill">C / C++</span><span class="skill">C#</span><span class="skill">Unity</span><span class="skill">Data & e-commerce</span></div>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item"><div class="timeline-label">FORMATION</div><div><h3>Master informatique — Machine Learning & IA</h3><p>Université de Lille · Intelligence artificielle, apprentissage automatique et développement logiciel.</p></div></article>
+          <article class="timeline-item"><div class="timeline-label">FORMATION</div><div><h3>Licence d’informatique</h3><p>Université d’Artois · Fondamentaux de l’informatique, algorithmique et programmation.</p></div></article>
+          <article class="timeline-item"><div class="timeline-label">CENTRES D’INTÉRÊT</div><div><h3>Créer, comprendre, progresser</h3><p>Jeux vidéo, sport, technologie et projets qui combinent réflexion et réalisation.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="contact">
+      <div class="contact">
+        <div class="contact-top"><div><div class="section-kicker">Et maintenant ?</div><h2>Vous avez un problème intéressant à résoudre ?</h2><p>J’aime les projets qui demandent de réfléchir, de construire et d’apprendre en chemin. Ce portfolio est une bonne première étape pour faire connaissance.</p></div><div class="contact-mark" aria-hidden="true">↗</div></div>
+        <div class="contact-edit">CONTACT PUBLIC À AJOUTER AVANT PUBLICATION : adresse professionnelle ou profil public choisi.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap"><span><strong>Yousif Al Gailani</strong> · Portfolio</span><span>Conçu pour raconter le travail derrière les idées.</span></footer>
+  <script>
+    const menuButton = document.getElementById('menuButton');
+    const navLinks = document.getElementById('navLinks');
+    menuButton.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    });
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Ouvrir le menu');
+    }));
+  </script>
+</body>
+</html>
