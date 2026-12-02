@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05131c">
+<title>DEEP DIVE — Quiz des profondeurs</title>
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#effaff; --muted:#a8c7d2; --soft:#6f94a3; --glass:rgba(5,22,32,.78);
+  --line:rgba(193,239,246,.2); --glow:#72f4e5; --water-a:#0e6073; --water-b:#062333;
+  --light:rgba(120,238,227,.24); --danger:#ff8077; --gold:#ffda91;
+  --display:"Trebuchet MS","Arial Narrow",system-ui,sans-serif;
+  --logo:"Impact","Haettenschweiler","Arial Narrow Bold",sans-serif;
+  --question:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  --body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#04121c;color:var(--ink);font-family:var(--body)}
+body{min-height:100svh;overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.app{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;background:linear-gradient(180deg,var(--water-a),var(--water-b) 66%,#030b14);transition:background 1.8s ease}
+.app[data-zone="0"]{--water-a:#288ba0;--water-b:#064057;--light:rgba(255,226,157,.34);--glow:#9bfff0}
+.app[data-zone="1"]{--water-a:#136879;--water-b:#082b43;--light:rgba(93,237,201,.22);--glow:#75f3d4}
+.app[data-zone="2"]{--water-a:#183c63;--water-b:#091c38;--light:rgba(127,182,255,.18);--glow:#8bc8ff}
+.app[data-zone="3"]{--water-a:#141d49;--water-b:#080e25;--light:rgba(155,126,255,.17);--glow:#b5a2ff}
+.app[data-zone="4"]{--water-a:#101524;--water-b:#030813;--light:rgba(99,233,228,.14);--glow:#77f2e3}
+.app[data-zone="5"]{--water-a:#100b24;--water-b:#02040d;--light:rgba(244,116,255,.17);--glow:#f1a0ff}
+.ocean{position:absolute;inset:0;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 50% -20%,var(--light),transparent 46%),linear-gradient(180deg,var(--water-a),var(--water-b) 68%,#020812);transition:background 1.8s ease}
+.water-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.88;mix-blend-mode:screen}
+.ocean:before{content:"";position:absolute;inset:-20% -15% 28%;opacity:.45;background:repeating-conic-gradient(from 30deg at 50% 0%,transparent 0deg 7deg,rgba(198,251,248,.09) 8deg 9deg,transparent 10deg 17deg);mask-image:linear-gradient(180deg,#000,transparent 82%);animation:rays 18s ease-in-out infinite alternate;transform-origin:top}
+.ocean:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 22%,rgba(0,7,18,.2) 75%,rgba(0,4,12,.72));pointer-events:none}
+.underwater-filter{position:absolute;z-index:0;inset:-8%;pointer-events:none;opacity:0;mix-blend-mode:screen;backdrop-filter:blur(.45px) saturate(.84);background:linear-gradient(180deg,rgba(93,220,235,.08),rgba(19,89,150,.11) 52%,rgba(4,20,62,.17));transition:opacity 1.8s ease}
+.underwater-filter:before,.underwater-filter:after{content:"";position:absolute;inset:-20%;background:repeating-radial-gradient(ellipse at 42% 38%,transparent 0 38px,rgba(181,255,250,.1) 40px,transparent 44px 82px);opacity:.36;animation:water-drift 18s ease-in-out infinite alternate}
+.underwater-filter:after{background:radial-gradient(ellipse at 22% 34%,rgba(109,234,239,.13),transparent 35%),radial-gradient(ellipse at 78% 68%,rgba(85,139,233,.13),transparent 38%);animation-duration:24s;animation-direction:alternate-reverse;opacity:.8}
+.submarine-mode .underwater-filter{opacity:.48}
+@keyframes water-drift{to{transform:translate3d(3%,2%,0) scale(1.08) rotate(3deg)}}
+.reduced-motion .underwater-filter:before,.reduced-motion .underwater-filter:after{animation:none}
+@keyframes rays{to{transform:rotate(9deg) scale(1.1);opacity:.24}}
+.horizon{position:absolute;top:0;left:0;right:0;height:19vh;min-height:100px;border-bottom:1px solid rgba(228,255,248,.15);background:linear-gradient(180deg,rgba(169,250,243,.08),transparent);opacity:.85;transition:opacity 1.5s}
+.sun{position:absolute;width:150px;height:150px;border-radius:50%;top:-85px;left:calc(50% - 75px);background:radial-gradient(circle,rgba(255,234,177,.78),rgba(255,220,156,.12) 49%,transparent 72%);filter:blur(1px);transition:opacity 1s,transform 1.6s}
+.app[data-zone="2"] .sun,.app[data-zone="3"] .sun,.app[data-zone="4"] .sun,.app[data-zone="5"] .sun{opacity:.08;transform:translateY(200px) scale(.6)}
+.surface-line{position:absolute;top:19vh;left:-10%;width:120%;height:10px;opacity:.65;background:linear-gradient(180deg,rgba(213,255,251,.24),transparent);filter:blur(4px);transition:opacity 1.5s}
+.app:not([data-zone="0"]) .surface-line{opacity:0}
+.boat{position:absolute;left:50%;top:20%;width:min(300px,60vw);height:150px;transform:translate(-50%,-50%);opacity:var(--boat-opacity,1);filter:drop-shadow(0 15px 20px rgba(0,9,17,.4));transition:opacity 2.4s ease;animation:boat-float 4.2s ease-in-out infinite}
+.boat svg{width:100%;height:100%;overflow:visible}
+.boat-wake{animation:wake 3.8s ease-in-out infinite}
+@keyframes wake{50%{opacity:.24;transform:translateX(8px)}}
+@keyframes boat-float{50%{translate:0 -5px}}
+.reef{position:absolute;bottom:-34px;left:-4%;width:108%;height:170px;opacity:.82;transition:opacity 1.6s,transform 2s;transform-origin:bottom}
+.reef svg{width:100%;height:100%}
+.app[data-zone="2"] .reef,.app[data-zone="3"] .reef,.app[data-zone="4"] .reef,.app[data-zone="5"] .reef{opacity:.12;transform:scale(.8) translateY(40px)}
+.marine{position:absolute;color:rgba(173,245,239,.58);filter:drop-shadow(0 0 10px rgba(88,229,226,.3));transition:opacity 1s,filter 1s}
+.marine svg{width:100%;height:100%;overflow:visible}
+.fish-a{top:28%;left:14%;width:66px;height:42px;animation:swim 13s ease-in-out infinite alternate}
+.fish-b{top:38%;right:12%;width:44px;height:30px;animation:swim 17s ease-in-out -5s infinite alternate-reverse}
+.fish-c{top:23%;right:27%;width:30px;height:22px;animation:swim 12s ease-in-out -4s infinite alternate}
+.app[data-zone="3"] .fish-a,.app[data-zone="3"] .fish-b,.app[data-zone="4"] .fish-a,.app[data-zone="4"] .fish-b,.app[data-zone="5"] .fish-a,.app[data-zone="5"] .fish-b{opacity:0}
+.jelly{position:absolute;top:35%;right:19%;width:56px;height:76px;color:rgba(147,211,255,.72);opacity:0;filter:drop-shadow(0 0 16px currentColor);animation:float 6s ease-in-out infinite}
+.jelly.two{top:26%;left:17%;right:auto;transform:scale(.7);animation-delay:-3s;color:rgba(225,152,255,.7)}
+.app[data-zone="2"] .jelly,.app[data-zone="3"] .jelly,.app[data-zone="4"] .jelly,.app[data-zone="5"] .jelly{opacity:.85}
+.angler{position:absolute;right:11%;top:48%;width:92px;height:72px;color:#d3ff80;opacity:0;filter:drop-shadow(0 0 16px #b8ff6b);animation:ghost 7s ease-in-out infinite}
+.app[data-zone="4"] .angler,.app[data-zone="5"] .angler{opacity:.42}
+.trench-glow{position:absolute;inset:36% 12% 0;opacity:0;background:radial-gradient(ellipse at 78% 65%,rgba(80,236,226,.15),transparent 28%),radial-gradient(ellipse at 15% 78%,rgba(170,91,255,.13),transparent 22%);transition:opacity 1.5s}
+.app[data-zone="5"] .trench-glow{opacity:1}
+.app[data-skin="coral"] .submarine svg{filter:hue-rotate(18deg) saturate(1.35)}
+.app[data-skin="pearl"] .submarine svg{filter:brightness(1.2) saturate(.68)}
+.app[data-skin="abyss"] .submarine svg{filter:hue-rotate(58deg) saturate(1.55)}
+.app[data-skin="aurora"] .submarine svg{filter:hue-rotate(105deg) saturate(1.5)}
+@keyframes swim{to{transform:translate(30px,-14px) scaleX(.95)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes ghost{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,-16px)}}
+.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bubble{position:absolute;bottom:-30px;border:1px solid rgba(218,255,255,.43);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(238,255,255,.55),rgba(174,245,247,.05) 52%,transparent 68%);animation:rise var(--dur) linear var(--delay) infinite;opacity:0}
+@keyframes rise{0%{transform:translate3d(0,0,0) scale(.7);opacity:0}10%{opacity:.46}86%{opacity:.25}100%{transform:translate3d(var(--drift),-110vh,0) scale(1.2);opacity:0}}
+.depth-line{position:absolute;top:23%;bottom:21%;left:24px;width:1px;background:linear-gradient(transparent,rgba(223,249,247,.3),transparent);opacity:.58}
+.depth-line:before{content:"";position:absolute;left:-4px;top:var(--marker,0%);width:9px;height:9px;border-radius:50%;background:var(--glow);box-shadow:0 0 14px var(--glow);transition:top 1s cubic-bezier(.2,.8,.2,1)}
+.depth-labels{position:absolute;left:37px;top:24%;bottom:22%;display:flex;flex-direction:column;justify-content:space-between;color:rgba(220,245,244,.44);font:10px ui-monospace,monospace;letter-spacing:.04em;pointer-events:none}
+.submarine{position:absolute;left:50%;top:var(--submarine-top,34%);width:min(220px,42vw);height:128px;opacity:var(--sub-opacity,0);transform:translate(-50%,-50%);filter:drop-shadow(0 14px 24px rgba(0,0,0,.38));animation:bob 4.5s ease-in-out infinite;transition:filter 1.5s,top 1.4s cubic-bezier(.2,.8,.2,1),opacity 1.05s ease}
+.submarine svg{width:100%;height:100%;overflow:visible}
+.sub-glow{opacity:.18;filter:blur(7px)}
+.submarine-mode .submarine svg{animation:sub-reveal 1.2s ease-out}
+@keyframes sub-reveal{0%{filter:brightness(2.2) drop-shadow(0 0 35px var(--glow))}65%{filter:brightness(1.35) drop-shadow(0 0 20px var(--glow))}100%{filter:none}}
+.sub-beam{opacity:.12;transition:opacity 1.5s}
+.app[data-zone="3"] .sub-beam,.app[data-zone="4"] .sub-beam,.app[data-zone="5"] .sub-beam{opacity:.55}
+.propeller{transform-origin:154px 68px;animation:prop 240ms linear infinite}
+.answer-correct .submarine svg{animation:sub-boost .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes sub-boost{0%{transform:scale(1)}35%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.45) drop-shadow(0 0 22px var(--glow))}100%{transform:scale(1)}}
+.correct-burst{position:absolute;z-index:2;left:50%;top:40%;pointer-events:none}
+.correct-burst span{position:absolute;width:7px;height:7px;border-radius:50%;background:#baffed;box-shadow:0 0 12px #9ffff0,0 0 25px rgba(130,255,237,.7);animation:spark-out .9s cubic-bezier(.15,.75,.35,1) forwards}
+@keyframes spark-out{0%{opacity:0;transform:translate(0,0) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.35)}}
+@keyframes bob{50%{transform:translate(-50%,calc(-50% - 8px)) rotate(-1deg)}}
+@keyframes prop{to{transform:rotate(360deg)}}
+.topbar{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) clamp(18px,4vw,56px) 12px;background:linear-gradient(180deg,rgba(2,14,22,.54),transparent);pointer-events:none}
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--ink);pointer-events:auto}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(196,255,246,.55);border-radius:50%;color:var(--glow);box-shadow:inset 0 0 15px rgba(111,255,226,.14),0 0 20px rgba(111,255,226,.1)}
+.brand-mark svg{width:19px;height:19px}
+.brand-name{font:800 13px var(--display);letter-spacing:.24em}
+.brand-name{font:700 16px var(--logo);letter-spacing:.2em}
+.brand-name small{display:block;margin-top:4px;color:rgba(219,246,245,.55);font:10px ui-monospace,monospace;letter-spacing:.24em}
+.top-actions{display:flex;gap:8px;pointer-events:auto}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(213,245,242,.2);border-radius:50%;background:rgba(5,25,35,.36);backdrop-filter:blur(10px);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.icon-btn:hover{background:rgba(99,225,214,.13);border-color:rgba(189,255,244,.45);transform:translateY(-1px)}
+.icon-btn[aria-pressed="true"]{border-color:rgba(159,255,239,.52);box-shadow:inset 0 0 15px rgba(100,255,227,.12)}
+.icon-btn svg{width:18px;height:18px}
+.readout{position:absolute;z-index:2;top:calc(96px + env(safe-area-inset-top));left:clamp(22px,5vw,64px);display:flex;align-items:flex-end;gap:14px;text-shadow:0 2px 16px rgba(0,0,0,.35);pointer-events:none}
+.depth-value{font:500 clamp(38px,6vw,68px)/.9 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.09em;font-variant-numeric:tabular-nums}
+.depth-unit{margin:0 0 4px 3px;color:rgba(218,244,243,.7);font:11px ui-monospace,monospace;letter-spacing:.16em}
+.readout-side{display:grid;gap:5px;margin-bottom:1px;padding-left:14px;border-left:1px solid rgba(218,244,243,.24)}
+.next-zone{max-width:190px;color:rgba(218,244,243,.58);font:10px/1.35 ui-monospace,monospace;letter-spacing:.02em}
+.eyebrow{color:var(--glow);font:700 10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
+.zone-label{font:600 13px var(--body);letter-spacing:.02em}
+.stats{position:absolute;z-index:2;right:clamp(18px,5vw,64px);top:calc(96px + env(safe-area-inset-top));display:flex;gap:clamp(15px,3vw,34px);text-align:right;pointer-events:none}
+.stat{display:grid;gap:4px}
+.stat-label{color:rgba(218,244,243,.58);font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.stat-value{font:600 18px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.streak-value{color:var(--gold)}
+.lives{display:flex;justify-content:flex-end;gap:4px}
+.life{width:12px;height:12px;border:1px solid rgba(255,255,255,.62);border-radius:50%;background:rgba(226,255,252,.8);box-shadow:0 0 8px rgba(165,255,245,.5);transition:all .3s}
+.life.lost{opacity:.18;background:transparent;box-shadow:none}
+.panel-wrap{position:absolute;z-index:3;left:50%;bottom:clamp(18px,4.3vh,50px);width:min(820px,calc(100vw - 48px));max-height:min(59vh,590px);transform:translateX(-50%);display:flex}
+.panel{width:100%;max-height:min(59vh,590px);overflow-y:auto;padding:clamp(22px,3vw,36px);border:1px solid rgba(208,249,246,.26);border-radius:24px;background:linear-gradient(140deg,rgba(7,27,39,.87),rgba(3,16,27,.78));box-shadow:0 28px 90px rgba(0,6,14,.5),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);animation:panel-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes panel-in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.panel::-webkit-scrollbar{width:5px}.panel::-webkit-scrollbar-thumb{background:rgba(213,255,246,.2);border-radius:6px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.tag{display:inline-flex;align-items:center;gap:7px;color:var(--glow);font:700 10px ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.q-count{color:rgba(220,244,245,.54);font:11px ui-monospace,monospace;letter-spacing:.09em}
+h1,h2,p{margin-top:0}
+h1{margin-bottom:12px;font:800 clamp(27px,4vw,42px)/1.06 var(--display);letter-spacing:-.055em}
+h2{margin-bottom:10px;font:750 clamp(23px,3vw,32px)/1.1 var(--display);letter-spacing:-.045em}
+.lede{max-width:49ch;margin-bottom:20px;color:rgba(224,246,244,.72);font-size:14px;line-height:1.7}
+.intro-title{max-width:480px}
+.accent{color:var(--glow)}
+.button-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{min-height:45px;padding:0 19px;border:1px solid transparent;border-radius:10px;background:linear-gradient(135deg,#a5fff0,#56d9d0);color:#03222b;font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;box-shadow:0 7px 24px rgba(69,231,215,.15);transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 10px 28px rgba(69,231,215,.23)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{color:#e7fbfa;border-color:rgba(203,245,241,.21);background:rgba(189,241,239,.07);box-shadow:none}
+.btn.secondary:hover{background:rgba(189,241,239,.13)}
+.btn.small{min-height:38px;padding-inline:14px;font-size:10px}
+.rules{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(210,245,242,.12);color:rgba(219,243,242,.65);font-size:12px;line-height:1.55}
+.rules-mark{flex:none;color:var(--gold);font-size:15px}
+.micro-stats{display:flex;gap:25px;flex-wrap:wrap;margin:18px 0 0;padding-top:15px;border-top:1px solid rgba(210,245,242,.12)}
+.micro-stats span{display:grid;gap:4px;color:rgba(219,243,242,.55);font:10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.micro-stats b{color:var(--ink);font:600 15px ui-monospace,monospace;letter-spacing:0}
+.question{margin:8px 0 18px;font:700 clamp(22px,3.2vw,32px)/1.3 var(--question);letter-spacing:-.025em}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.answer{position:relative;display:flex;align-items:center;gap:12px;min-height:53px;padding:10px 13px;border:1px solid rgba(207,245,242,.17);border-radius:11px;background:rgba(197,243,241,.045);text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.answer:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(147,255,239,.58);background:rgba(108,236,219,.12)}
+.answer:disabled{cursor:default}
+.answer-key{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:7px;background:rgba(188,241,237,.1);color:rgba(236,255,254,.73);font:700 11px ui-monospace,monospace}
+.answer-text{font-size:13px;line-height:1.35}
+.answer.correct{border-color:rgba(109,244,186,.72);background:rgba(51,199,137,.15)}
+.answer.wrong{border-color:rgba(255,128,119,.72);background:rgba(255,101,91,.13)}
+.feedback{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:15px;padding:13px;border:1px solid rgba(206,245,240,.16);border-radius:12px;background:rgba(190,243,240,.06);animation:panel-in .3s ease both}
+.feedback-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:rgba(88,230,180,.17);color:#80ffd0;font-size:15px}
+.feedback.bad .feedback-mark{background:rgba(255,118,106,.16);color:#ff9c91}
+.feedback-title{margin:1px 0 3px;font-size:13px;font-weight:800}
+.feedback-copy{margin:0;color:rgba(218,242,240,.7);font-size:12px;line-height:1.5}
+.gain{float:right;margin-left:8px;color:var(--glow);font:700 11px ui-monospace,monospace}
+.feedback.bad .gain{color:#ff9c91}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:19px 0}
+.result-card{padding:13px;border:1px solid rgba(205,246,241,.14);border-radius:12px;background:rgba(190,243,240,.045)}
+.result-card span{display:block;color:rgba(219,243,242,.55);font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.result-card b{display:block;margin-top:6px;font:600 17px ui-monospace,monospace}
+.settings-list{display:grid;gap:13px;margin:20px 0}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid rgba(211,245,242,.12)}
+.setting strong{display:block;font-size:13px}
+.setting small{display:block;margin-top:4px;color:rgba(217,242,241,.55);font-size:11px}
+.switch{position:relative;width:44px;height:25px;flex:none}
+.switch input{position:absolute;opacity:0}
+.switch span{position:absolute;inset:0;border:1px solid rgba(209,244,240,.26);border-radius:20px;background:rgba(200,239,235,.1);cursor:pointer;transition:.2s}
+.switch span:after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#b8cfd0;transition:.2s}
+.switch input:checked+span{background:rgba(101,235,214,.26);border-color:var(--glow)}
+.switch input:checked+span:after{left:22px;background:var(--glow)}
+.volume{width:min(180px,38vw);accent-color:#7ff3e4}
+.footer-note{margin:13px 0 0;color:rgba(218,243,242,.42);font:10px ui-monospace,monospace;letter-spacing:.04em}
+.answer-form{display:flex;gap:10px;align-items:stretch;margin-top:5px}
+.answer-input{flex:1;min-width:0;height:54px;padding:0 17px;border:1px solid rgba(199,244,240,.28);border-radius:12px;background:rgba(188,235,236,.08);color:var(--ink);font:600 17px var(--question);transition:border-color .2s,background .2s,box-shadow .2s}
+.answer-input::placeholder{color:rgba(216,243,241,.42);font-weight:400}
+.answer-input:focus{border-color:var(--glow);background:rgba(188,235,236,.12);box-shadow:0 0 0 4px rgba(105,239,217,.1);outline:none}
+.answer-form .btn{height:54px;min-width:130px}
+.bonus-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.bonus-btn{min-height:34px;padding:0 11px;border:1px solid rgba(190,236,232,.18);border-radius:9px;background:rgba(184,230,227,.06);color:rgba(233,255,252,.82);font-size:10px;cursor:pointer;transition:.2s}
+.bonus-btn:hover:not(:disabled){border-color:var(--glow);background:rgba(102,231,213,.14)}
+.bonus-btn:disabled{opacity:.37;cursor:not-allowed}
+.bonus-hint{flex-basis:100%;margin:3px 0 0;color:#f5d99b;font-size:12px}
+.coin-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid rgba(255,218,145,.27);border-radius:99px;background:rgba(255,218,145,.08);color:var(--gold);font:700 12px ui-monospace,monospace}
+.shop-section{display:flex;align-items:center;justify-content:space-between;margin:20px 0 7px;color:rgba(218,244,243,.65);font:700 10px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.shop-card{display:flex;flex-direction:column;align-items:flex-start;min-height:155px;padding:15px;border:1px solid rgba(208,249,246,.16);border-radius:15px;background:linear-gradient(145deg,rgba(173,238,233,.075),rgba(18,57,69,.17))}
+.shop-card .item-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:12px;border:1px solid rgba(210,252,247,.2);border-radius:11px;color:var(--glow);font-size:20px;background:rgba(105,231,214,.1)}
+.shop-card strong{font:700 13px var(--display)}
+.shop-card p{flex:1;margin:6px 0 12px;color:rgba(219,243,242,.57);font-size:11px;line-height:1.45}
+.shop-card .btn{min-height:34px;padding-inline:11px;font-size:9px}
+.shop-note{min-height:16px;margin:10px 0 0;color:var(--gold);font-size:12px}
+.collection-count{margin-left:auto;color:rgba(220,244,245,.54);font:11px ui-monospace,monospace}
+.zone-toast{position:absolute;z-index:2;top:calc(165px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);width:max-content;max-width:calc(100vw - 30px);padding:9px 15px;border:1px solid rgba(208,251,244,.27);border-radius:100px;background:rgba(4,21,33,.57);backdrop-filter:blur(12px);color:var(--glow);font:700 10px ui-monospace,monospace;letter-spacing:.14em;text-align:center;text-transform:uppercase;white-space:normal;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+.zone-toast.show{opacity:1;transform:translate(-50%,0)}
+.depth-pop{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-80px);color:var(--glow);font:700 18px ui-monospace,monospace;text-shadow:0 0 20px currentColor;opacity:0;pointer-events:none}
+.depth-pop.show{animation:pop-up 1.2s ease-out}
+@keyframes pop-up{0%{opacity:0;transform:translate(-50%,0) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.05)}}
+.flash{position:absolute;z-index:1;inset:0;background:rgba(127,255,233,.17);opacity:0;pointer-events:none}
+.flash.on{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hidden{display:none!important}
+.reduced-motion *, .reduced-motion *:before,.reduced-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(max-width:700px){
+  .topbar{padding-inline:18px}
+  .readout{top:calc(88px + env(safe-area-inset-top));left:22px;gap:8px}
+  .depth-value{font-size:43px}
+  .readout-side{padding-left:9px}
+  .zone-label{font-size:11px}
+  .stats{top:calc(92px + env(safe-area-inset-top));right:22px;gap:14px}
+  .stat-label{font-size:9px}
+  .stat-value{font-size:15px}
+  .depth-line{left:10px}.depth-labels{left:20px}
+  .submarine{width:180px;height:110px}
+  .boat{width:min(260px,70vw);height:130px}
+  .panel-wrap{width:calc(100vw - 26px);bottom:max(12px,env(safe-area-inset-bottom));max-height:56svh}
+  .panel{max-height:56svh;padding:19px;border-radius:17px}
+  .question{font-size:22px;margin-bottom:15px}
+  .answer-input{height:49px;font-size:15px}
+  .answer-form .btn{height:49px;min-width:92px;padding-inline:12px;font-size:10px}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rules{margin-top:13px;padding-top:12px}
+  .horizon{height:16vh}
+  .surface-line{top:16vh}
+  .reef{height:120px}
+}
+@media(max-width:420px){
+  .brand-name{font-size:11px;letter-spacing:.18em}
+  .brand-mark{width:32px;height:32px}
+  .top-actions{gap:5px}
+  .icon-btn{width:36px;height:36px}
+  .readout{top:calc(84px + env(safe-area-inset-top))}
+  .stats{top:calc(87px + env(safe-area-inset-top))}
+  .depth-value{font-size:38px}
+  .stats .stat-label{letter-spacing:.04em}
+  .panel-wrap{max-height:59svh}
+  .panel{max-height:59svh;padding:17px}
+  .answers{gap:7px}
+  .answer-form{gap:7px}
+  .answer-form .btn{min-width:80px;padding-inline:9px}
+  .shop-grid{gap:7px}
+  .shop-card{padding:12px;min-height:145px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app" data-zone="0">
+  <div class="ocean" aria-hidden="true">
+    <canvas class="water-canvas" id="waterCanvas"></canvas>
+    <div class="horizon"></div><div class="sun"></div><div class="surface-line"></div>
+    <div class="boat" id="boat" aria-hidden="true">
+      <svg viewBox="0 0 260 150">
+        <defs><linearGradient id="boatHull" x1="0" x2="0.9" y1="0" y2="1"><stop stop-color="#fff0c7"/><stop offset=".44" stop-color="#d9ac75"/><stop offset="1" stop-color="#774f4a"/></linearGradient><linearGradient id="boatCabin" x1="0" x2="1"><stop stop-color="#e5f8ed"/><stop offset="1" stop-color="#84cbd0"/></linearGradient></defs>
+        <path d="M24 88h211l-29 39H61Z" fill="url(#boatHull)" stroke="#fff0d6" stroke-width="2"/>
+        <path d="M66 87V61q0-8 9-8h83q11 0 16 11l9 23Z" fill="url(#boatCabin)" stroke="#e8fff0" stroke-width="2"/>
+        <path d="M82 62h30v18H82zm39 0h29q8 0 11 8l3 10h-43z" fill="#256579" stroke="#d8fff0" stroke-width="2"/>
+        <path d="M39 96h187" stroke="#a34e52" stroke-width="6" opacity=".9"/>
+        <path d="M100 52V37h31v15m-19-15V29m-10 0h20" fill="none" stroke="#f5e4bd" stroke-width="3" stroke-linecap="round"/>
+        <path class="boat-wake" d="M20 135q29 8 56 0m31 5q33 9 66 0m27-7q20 5 38-1" fill="none" stroke="#d4fff7" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+        <circle cx="195" cy="88" r="3" fill="#ffdb92"/>
+      </svg>
+    </div>
+    <div class="trench-glow"></div>
+    <div class="reef">
+      <svg viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="coral" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#73e8d2"/><stop offset="1" stop-color="#17485a"/></linearGradient></defs>
+        <path fill="#051d2c" d="M0 190V145l45-12 34 21 28-56 20 59 37-23 30 16 21-68 22 62 28-17 29 21 13-73 25 69 37-16 24 20 25-54 18 51 31-12 27 19 27-74 18 61 37-14 26 19 24-53 18 54 35-18 25 18 21-80 22 68 31-16 31 20 27-46 22 46 34-15 30 17 20-71 20 62 35-18 25 20 28-48 23 47 33-12 29 17 28-65 17 52 31-19 29 20 27-55 24 55 32-17 28 17 28-73 20 65 37-17 27 18 26-48 19 48 40-20 32 18 22-65 24 57 29-12 33 20 20-43 22 40 43-16 0 58z"/>
+        <path fill="url(#coral)" opacity=".54" d="M105 190v-45l-10-28 12 18 4-40 8 40 14-22-8 29v48zm182 0v-38l-12-18 17 9 5-43 8 41 15-18-11 28v39zm370 0v-47l-13-23 17 13 7-48 8 45 17-21-12 33v48zm408 0v-42l-12-22 17 12 6-41 9 42 13-15-8 28v38zm235 0v-39l-15-19 18 9 6-42 9 41 13-19-9 32v37z"/>
+      </svg>
+    </div>
+    <div class="marine fish-a" aria-hidden="true"><svg viewBox="0 0 100 55"><path fill="currentColor" d="M8 28c18-20 50-23 71-4l16-15-2 21 2 19-17-14C57 54 27 48 8 28Z"/><circle cx="35" cy="24" r="2.6" fill="#082333"/></svg></div>
+    <div class="marine fish-b" aria-hidden="true"><svg viewBox="0 0 100 55"><path fill="currentColor" d="M8 28c18-20 50-23 71-4l16-15-2 21 2 19-17-14C57 54 27 48 8 28Z"/><circle cx="35" cy="24" r="2.6" fill="#082333"/></svg></div>
+    <div class="marine fish-c" aria-hidden="true"><svg viewBox="0 0 100 55"><path fill="currentColor" d="M8 28c18-20 50-23 71-4l16-15-2 21 2 19-17-14C57 54 27 48 8 28Z"/><circle cx="35" cy="24" r="2.6" fill="#082333"/></svg></div>
+    <div class="marine jelly" aria-hidden="true"><svg viewBox="0 0 60 82"><path fill="currentColor" d="M4 33a26 26 0 0 1 52 0H4Z"/><path d="M12 34q-8 19 1 35m9-35q-7 20 2 40m10-40q-2 22 3 42m8-42q5 18 1 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="marine jelly two" aria-hidden="true"><svg viewBox="0 0 60 82"><path fill="currentColor" d="M4 33a26 26 0 0 1 52 0H4Z"/><path d="M12 34q-8 19 1 35m9-35q-7 20 2 40m10-40q-2 22 3 42m8-42q5 18 1 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="marine angler" aria-hidden="true"><svg viewBox="0 0 100 75"><path fill="currentColor" d="M15 48Q31 15 69 30l18-12-4 20q13 11 2 22L70 49Q40 68 15 48Zm50-18q6-15 1-24"/><circle cx="65" cy="8" r="5" fill="#f5ff9a"/><circle cx="63" cy="36" r="3" fill="#091226"/></svg></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+  <div class="underwater-filter" aria-hidden="true"></div>
+  <div class="depth-line" aria-hidden="true" id="depthLine"></div>
+  <div class="depth-labels" aria-hidden="true"><span>0 m</span><span>−1 000</span><span>−3 000</span><span>−6 000</span></div>
+  <div class="submarine" id="submarine" aria-hidden="true">
+    <svg viewBox="0 0 220 128">
+      <ellipse class="sub-glow" cx="105" cy="70" rx="78" ry="31" fill="#7fffe8"/>
+      <path class="sub-beam" d="M157 51 220 25v88l-63-27z" fill="url(#beam)"/>
+      <defs><linearGradient id="hull" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f4d9a7"/><stop offset=".42" stop-color="#a3c9bd"/><stop offset="1" stop-color="#315c69"/></linearGradient><linearGradient id="beam"><stop stop-color="#a4fff0" stop-opacity=".34"/><stop offset="1" stop-color="#a4fff0" stop-opacity="0"/></linearGradient></defs>
+      <path d="M48 70c0-22 24-39 61-39s63 17 63 39-26 39-63 39S48 92 48 70Z" fill="url(#hull)" stroke="#d9f4e4" stroke-opacity=".8" stroke-width="2"/>
+      <path d="M77 39 69 24h36l7 9m-50 51-12 12h35l8-12" fill="#4b7880" stroke="#bdd9cb" stroke-width="2"/>
+      <path d="M87 41c4-14 17-22 32-22s28 8 32 22" fill="#21495b" stroke="#d4eee1" stroke-width="2"/>
+      <path d="M96 39c3-8 11-13 22-13s19 5 22 13" fill="#73bdd0" opacity=".66"/>
+      <circle cx="78" cy="69" r="8" fill="#254d5a" stroke="#e2eee0" stroke-width="2"/><circle cx="78" cy="69" r="3" fill="#7de5e2"/>
+      <circle cx="103" cy="74" r="7" fill="#254d5a" stroke="#e2eee0" stroke-width="2"/><circle cx="103" cy="74" r="2.5" fill="#7de5e2"/>
+      <circle cx="128" cy="74" r="7" fill="#254d5a" stroke="#e2eee0" stroke-width="2"/><circle cx="128" cy="74" r="2.5" fill="#7de5e2"/>
+      <path d="M45 60h-14v20h17m122-17h13v14h-16" fill="#526e73" stroke="#c9e6d8" stroke-width="2"/>
+      <g class="propeller" fill="none" stroke="#d2eee1" stroke-width="3"><path d="M184 70h8m-1 0q15-14 4-18m-4 18q15 14 4 18"/></g>
+      <path d="M83 102q24 10 50 0" fill="none" stroke="#42737a" stroke-width="2"/>
+    </svg>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DEEP DIVE, accueil" id="brandHome">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 8l7 4 7-4M5 16l7-4 7 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-name">DEEP DIVE<small>QUIZ DES PROFONDEURS</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="musicBtn" type="button" aria-label="Activer la musique d’ambiance" aria-pressed="false" title="Musique d’ambiance">
+        <svg id="musicIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Activer ou couper les sons" title="Sons">
+        <svg id="soundIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Paramètres" title="Paramètres">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="m19 13.5 1.2 1-.9 1.6-1.5-.4a7 7 0 0 1-1.5.9l-.3 1.6h-1.9l-.4-1.6a7 7 0 0 1-1.6-.6l-1.3.9-1.4-1.3.8-1.4a7 7 0 0 1-.6-1.6l-1.5-.4v-1.9l1.5-.4a7 7 0 0 1 .7-1.5l-.8-1.4 1.3-1.4 1.4.8a7 7 0 0 1 1.6-.6l.4-1.5h1.9l.4 1.5a7 7 0 0 1 1.5.7l1.4-.8 1.3 1.3-.8 1.4a7 7 0 0 1 .6 1.6l1.5.4v1.9L19 13.5Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <section class="readout" aria-label="Profondeur actuelle">
+    <div><span class="depth-value" id="depthValue">000</span><span class="depth-unit">M</span></div>
+      <div class="readout-side"><span class="eyebrow">SECTEUR</span><span class="zone-label" id="zoneLabel">Surface</span><span class="next-zone" id="nextZoneLabel"></span></div>
+  </section>
+  <section class="stats" aria-label="Statistiques de la plongée">
+    <div class="stat"><span class="stat-label">Record</span><span class="stat-value" id="recordValue">0 m</span></div>
+    <div class="stat"><span class="stat-label">Série</span><span class="stat-value streak-value" id="streakValue">× 0</span></div>
+    <div class="stat"><span class="stat-label">Vies</span><span class="lives" id="livesValue" aria-label="3 vies"></span></div>
+  </section>
+  <div class="zone-toast" id="zoneToast" role="status"></div>
+  <div class="depth-pop" id="depthPop" aria-hidden="true"></div>
+  <div class="flash" id="flash"></div>
+  <section class="panel-wrap"><div class="panel" id="panel" aria-live="polite"></div></section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const app = $("#app"), panel = $("#panel"), depthValue = $("#depthValue");
+  const zoneLabel = $("#zoneLabel"), nextZoneLabel=$("#nextZoneLabel"), streakValue = $("#streakValue"), recordValue = $("#recordValue");
+  const livesValue = $("#livesValue"), depthLine = $("#depthLine"), zoneToast = $("#zoneToast");
+  const depthPop = $("#depthPop"), flash = $("#flash");
+  const STORE = "deep-dive-save-v1";
+  const ZONES = [
+    {at:0,name:"Surface",sub:"Les premières bulles"},
+    {at:600,name:"Récif corallien",sub:"La lumière danse encore"},
+    {at:1500,name:"Zone crépusculaire",sub:"Les méduses s'éveillent"},
+    {at:2700,name:"Zone abyssale",sub:"La nuit devient vivante"},
+    {at:4100,name:"Fosse océanique",sub:"Pression maximale"},
+    {at:5400,name:"Abysses ultimes",sub:"L'inconnu est tout proche"}
+  ];
+  const GOAL = 6000, LIFE_MAX = 3;
+  const CLASSIC_QUESTIONS = [
+    {c:"Sciences",d:1,q:"Quelle planète est surnommée la planète rouge ?",a:"Mars",o:["Vénus","Jupiter","Mercure"],e:"La poussière riche en oxyde de fer donne à Mars sa teinte rougeâtre."},
+    {c:"Géographie",d:1,q:"Quelle est la capitale du Canada ?",a:"Ottawa",o:["Toronto","Vancouver","Montréal"],e:"Ottawa se trouve en Ontario, près de la frontière avec le Québec."},
+    {c:"Culture générale",d:1,q:"Combien de côtés possède un hexagone ?",a:"Six",o:["Cinq","Sept","Huit"],e:"Le préfixe grec « hexa- » signifie six."},
+    {c:"Histoire",d:1,q:"Dans quel pays les Jeux olympiques antiques sont-ils nés ?",a:"Grèce",o:["Italie","Égypte","Turquie"],e:"Les premiers Jeux connus ont eu lieu à Olympie, dans la Grèce antique."},
+    {c:"Technologie",d:1,q:"Que signifie le sigle GPS ?",a:"Système mondial de positionnement",o:["Signal public sécurisé","Guide de parcours satellite","Groupe de points spatiaux"],e:"GPS vient de l'anglais Global Positioning System, un système de navigation par satellites."},
+    {c:"Informatique",d:1,q:"Quel composant exécute les instructions principales d'un ordinateur ?",a:"Le processeur",o:["Le clavier","L'écran","Le ventilateur"],e:"Le processeur, ou CPU, effectue les opérations et coordonne les instructions."},
+    {c:"Sciences",d:1,q:"Quel gaz les plantes absorbent-elles surtout pour la photosynthèse ?",a:"Le dioxyde de carbone",o:["L'oxygène","L'hélium","L'azote"],e:"Les plantes utilisent le dioxyde de carbone, l'eau et la lumière pour fabriquer des sucres."},
+    {c:"Géographie",d:1,q:"Quel est le plus vaste océan de la Terre ?",a:"L'océan Pacifique",o:["L'océan Atlantique","L'océan Indien","L'océan Arctique"],e:"Le Pacifique couvre environ un tiers de la surface de la planète."},
+    {c:"Culture générale",d:1,q:"Combien de minutes y a-t-il dans deux heures ?",a:"120",o:["100","90","180"],e:"Une heure compte 60 minutes : 2 × 60 = 120."},
+    {c:"Histoire",d:1,q:"Quel monument parisien a été inauguré pour l'Exposition universelle de 1889 ?",a:"La tour Eiffel",o:["L'Arc de triomphe","Le Panthéon","Le Louvre"],e:"La tour Eiffel a été construite pour l'Exposition universelle de 1889."},
+    {c:"Technologie",d:1,q:"Quel appareil sert à mesurer la température ?",a:"Un thermomètre",o:["Un baromètre","Un altimètre","Un compas"],e:"Le thermomètre mesure la température, souvent en degrés Celsius."},
+    {c:"Informatique",d:1,q:"Que représente l'extension « .jpg » le plus souvent ?",a:"Une image",o:["Un fichier audio","Un tableur","Une page web"],e:"JPEG est un format courant pour les images photographiques."},
+    {c:"Sciences",d:2,q:"Quel organe pompe le sang dans le corps humain ?",a:"Le cœur",o:["Le foie","Le poumon","Le rein"],e:"Le cœur propulse le sang à travers les vaisseaux sanguins."},
+    {c:"Géographie",d:2,q:"Le fleuve Amazone se jette dans quel océan ?",a:"L'océan Atlantique",o:["L'océan Pacifique","L'océan Indien","L'océan Austral"],e:"L'Amazone traverse l'Amérique du Sud et atteint l'Atlantique au Brésil."},
+    {c:"Culture générale",d:2,q:"Quel instrument possède généralement 88 touches ?",a:"Le piano",o:["La harpe","L'accordéon","Le clavecin"],e:"Un piano moderne standard comporte 52 touches blanches et 36 noires."},
+    {c:"Histoire",d:2,q:"En quelle année le mur de Berlin est-il tombé ?",a:"1989",o:["1979","1991","1961"],e:"L'ouverture du mur de Berlin a eu lieu en novembre 1989."},
+    {c:"Technologie",d:2,q:"Quelle énergie une éolienne transforme-t-elle en électricité ?",a:"L'énergie du vent",o:["La chaleur du sol","La lumière solaire","Le mouvement des marées"],e:"Le vent fait tourner les pales, qui entraînent un générateur électrique."},
+    {c:"Informatique",d:2,q:"Dans un navigateur, que permet surtout un favori ?",a:"Retrouver rapidement une page web",o:["Bloquer tous les virus","Accélérer le processeur","Créer une adresse e-mail"],e:"Un favori enregistre l'adresse d'une page pour la retrouver plus tard."},
+    {c:"Sciences",d:2,q:"Quelle est la formule chimique de l'eau ?",a:"H₂O",o:["CO₂","O₂","NaCl"],e:"Chaque molécule d'eau contient deux atomes d'hydrogène et un atome d'oxygène."},
+    {c:"Géographie",d:2,q:"Quel pays a la forme d'une longue bande le long du Pacifique en Amérique du Sud ?",a:"Le Chili",o:["Le Paraguay","L'Équateur","L'Uruguay"],e:"Le Chili s'étire sur plus de 4 000 kilomètres entre les Andes et le Pacifique."},
+    {c:"Culture générale",d:2,q:"Quel peintre a créé le tableau « La Nuit étoilée » ?",a:"Vincent van Gogh",o:["Claude Monet","Pablo Picasso","Salvador Dalí"],e:"Van Gogh a peint La Nuit étoilée en 1889, pendant son séjour à Saint-Rémy-de-Provence."},
+    {c:"Histoire",d:2,q:"Quelle civilisation a construit le Machu Picchu ?",a:"Les Incas",o:["Les Mayas","Les Aztèques","Les Olmèques"],e:"La citadelle du Machu Picchu a été construite par les Incas dans les Andes."},
+    {c:"Technologie",d:2,q:"Quel matériau est essentiel à la fabrication de la plupart des puces électroniques ?",a:"Le silicium",o:["Le bois","Le cuivre pur","Le verre ordinaire"],e:"Le silicium est un semi-conducteur utilisé dans la majorité des circuits intégrés."},
+    {c:"Informatique",d:2,q:"À quoi sert principalement un mot de passe ?",a:"À protéger l'accès à un compte",o:["À augmenter la mémoire","À nettoyer l'écran","À compresser les images"],e:"Un mot de passe aide à vérifier l'identité d'une personne avant l'accès à un compte."},
+    {c:"Sciences",d:2,q:"Comment appelle-t-on le passage de l'eau liquide en vapeur ?",a:"L'évaporation",o:["La condensation","La solidification","La fusion"],e:"Lors de l'évaporation, des molécules quittent la surface du liquide sous forme de gaz."},
+    {c:"Géographie",d:2,q:"Quelle chaîne de montagnes sépare en partie la France et l'Espagne ?",a:"Les Pyrénées",o:["Les Alpes","Les Carpates","Les Apennins"],e:"Les Pyrénées forment une frontière naturelle entre les deux pays."},
+    {c:"Culture générale",d:2,q:"Quel écrivain a imaginé le personnage de Sherlock Holmes ?",a:"Arthur Conan Doyle",o:["Agatha Christie","Jules Verne","Victor Hugo"],e:"Le détective apparaît pour la première fois dans une nouvelle publiée en 1887."},
+    {c:"Histoire",d:2,q:"Quel navigateur a effectué le premier tour du monde, commencé en 1519 ?",a:"L'expédition de Magellan",o:["L'expédition de Cook","L'expédition de Colomb","L'expédition de Drake"],e:"Magellan a dirigé le départ, puis Juan Sebastián Elcano a achevé le voyage en 1522."},
+    {c:"Technologie",d:3,q:"Quel instrument détecte et mesure les séismes ?",a:"Un sismographe",o:["Un hygromètre","Un spectromètre","Un anémomètre"],e:"Un sismographe enregistre les mouvements du sol provoqués par les ondes sismiques."},
+    {c:"Informatique",d:3,q:"Que signifie « open source » pour un logiciel ?",a:"Son code source est consultable selon sa licence",o:["Il fonctionne seulement sans Internet","Il est forcément gratuit à vie","Il est réservé aux chercheurs"],e:"Une licence open source autorise l'accès au code et définit les usages permis."},
+    {c:"Sciences",d:3,q:"Quelle particule porte une charge électrique négative ?",a:"L'électron",o:["Le proton","Le neutron","Le photon"],e:"L'électron porte une charge négative ; le proton est positif et le neutron est neutre."},
+    {c:"Géographie",d:3,q:"Quel détroit sépare l'Espagne du Maroc ?",a:"Le détroit de Gibraltar",o:["Le détroit de Béring","Le Bosphore","Le détroit de Magellan"],e:"Gibraltar relie l'Atlantique à la Méditerranée, entre l'Europe et l'Afrique."},
+    {c:"Culture générale",d:3,q:"Quel est le nom du mouvement artistique associé à Claude Monet ?",a:"L'impressionnisme",o:["Le cubisme","Le surréalisme","Le futurisme"],e:"Le tableau Impression, soleil levant a contribué à donner son nom à l'impressionnisme."},
+    {c:"Histoire",d:3,q:"Quel traité a officiellement mis fin à la Première Guerre mondiale entre l'Allemagne et les Alliés ?",a:"Le traité de Versailles",o:["Le traité de Rome","Le traité de Tordesillas","Le traité de Paris de 1763"],e:"Le traité de Versailles a été signé en 1919."},
+    {c:"Technologie",d:3,q:"Quel phénomène permet à une fibre optique de guider la lumière ?",a:"La réflexion totale interne",o:["La fusion nucléaire","L'effet Doppler","La convection"],e:"La lumière reste guidée dans le cœur de la fibre grâce à des réflexions internes."},
+    {c:"Informatique",d:3,q:"Quel système de numération utilise uniquement 0 et 1 ?",a:"Le système binaire",o:["Le système décimal","Le système hexadécimal","Le système romain"],e:"Le binaire est en base 2 et constitue la représentation élémentaire des données numériques."},
+    {c:"Sciences",d:3,q:"Quelle est l'unité SI de la fréquence ?",a:"Le hertz",o:["Le joule","Le newton","Le watt"],e:"Un hertz correspond à un cycle par seconde."},
+    {c:"Géographie",d:3,q:"Quel lac est le plus profond du monde ?",a:"Le lac Baïkal",o:["Le lac Tanganyika","Le lac Supérieur","Le lac Victoria"],e:"Le lac Baïkal, en Sibérie, atteint environ 1 642 mètres de profondeur."},
+    {c:"Culture générale",d:3,q:"Dans quel pays est né le haïku, forme brève de poésie ?",a:"Au Japon",o:["En Inde","En Chine","En Corée du Sud"],e:"Le haïku est une forme poétique japonaise traditionnellement composée de trois vers."},
+    {c:"Histoire",d:3,q:"Quelle cité antique a été ensevelie lors de l'éruption du Vésuve en 79 ?",a:"Pompéi",o:["Carthage","Athènes","Alexandrie"],e:"Pompéi a été ensevelie sous les cendres et les pierres volcaniques du Vésuve."},
+    {c:"Technologie",d:3,q:"Quel dispositif transforme un signal analogique en données numériques ?",a:"Un convertisseur analogique-numérique",o:["Un transformateur de tension","Un moteur pas à pas","Un relais thermique"],e:"Un convertisseur échantillonne et quantifie le signal pour le représenter en nombres."},
+    {c:"Informatique",d:3,q:"Que désigne le terme « algorithme » ?",a:"Une suite d'étapes pour résoudre un problème",o:["Un langage réservé aux robots","Un type de câble réseau","Une unité de stockage"],e:"Un algorithme décrit des instructions ordonnées qui mènent à un résultat."},
+    {c:"Sciences",d:3,q:"Quel phénomène explique que le ciel soit bleu en journée ?",a:"La diffusion de Rayleigh",o:["La réfraction totale","L'effet de serre","La diffraction des nuages"],e:"L'atmosphère diffuse davantage les courtes longueurs d'onde bleues que les rouges."},
+    {c:"Géographie",d:3,q:"Quel pays enclavé se trouve entre l'Inde et la Chine, dans l'Himalaya ?",a:"Le Népal",o:["Le Laos","Le Bhoutan","Le Bangladesh"],e:"Le Népal est un pays himalayen sans accès à la mer, entre l'Inde et la Chine."},
+    {c:"Culture générale",d:3,q:"Quel compositeur a écrit « Les Quatre Saisons » ?",a:"Antonio Vivaldi",o:["Johann Sebastian Bach","Frédéric Chopin","Joseph Haydn"],e:"Vivaldi a publié ce cycle de concertos pour violon au début du XVIIIᵉ siècle."},
+    {c:"Histoire",d:3,q:"Quelle reine égyptienne a régné avec Jules César puis Marc Antoine ?",a:"Cléopâtre VII",o:["Néfertiti","Hatchepsout","Tiyi"],e:"Cléopâtre VII fut la dernière souveraine de la dynastie ptolémaïque d'Égypte."},
+    {c:"Technologie",d:3,q:"Quel type de centrale produit de l'électricité grâce à la chaleur du sous-sol ?",a:"Une centrale géothermique",o:["Une centrale marémotrice","Une centrale photovoltaïque","Une centrale éolienne"],e:"La géothermie exploite la chaleur interne de la Terre."},
+    {c:"Informatique",d:3,q:"Dans une adresse web, que désigne généralement « HTTPS » ?",a:"Une connexion web chiffrée avec TLS",o:["Un format d'image haute définition","Un langage de programmation","Un protocole réservé aux imprimantes"],e:"HTTPS protège les échanges entre le navigateur et le site à l'aide du chiffrement TLS."},
+    {c:"Sciences",d:3,q:"Quel est le principal constituant de l'atmosphère terrestre ?",a:"L'azote",o:["L'oxygène","Le dioxyde de carbone","L'argon"],e:"L'azote forme environ 78 % de l'air sec terrestre."},
+    {c:"Géographie",d:3,q:"Quel pays possède le plus grand nombre d'îles recensées ?",a:"La Suède",o:["L'Indonésie","Les Philippines","La Grèce"],e:"Les inventaires suédois comptent plus de 260 000 îles, dont beaucoup sont inhabitées."}
+  ];
+  const COUNTRY_DATA = [
+    ["France","Paris","Europe"],["Allemagne","Berlin","Europe"],["Italie","Rome","Europe"],["Espagne","Madrid","Europe"],["Portugal","Lisbonne","Europe"],["Royaume-Uni","Londres","Europe"],["Irlande","Dublin","Europe"],["Belgique","Bruxelles","Europe"],["Pays-Bas","Amsterdam","Europe"],["Luxembourg","Luxembourg","Europe"],["Suisse","Berne","Europe"],["Autriche","Vienne","Europe"],["Pologne","Varsovie","Europe"],["Tchéquie","Prague","Europe"],["Slovaquie","Bratislava","Europe"],["Hongrie","Budapest","Europe"],["Slovénie","Ljubljana","Europe"],["Croatie","Zagreb","Europe"],["Bosnie-Herzégovine","Sarajevo","Europe"],["Serbie","Belgrade","Europe"],["Monténégro","Podgorica","Europe"],["Albanie","Tirana","Europe"],["Grèce","Athènes","Europe"],["Bulgarie","Sofia","Europe"],["Roumanie","Bucarest","Europe"],["Moldavie","Chișinău","Europe",["Chisinau"]],["Ukraine","Kyiv","Europe",["Kiev"]],["Biélorussie","Minsk","Europe"],["Lituanie","Vilnius","Europe"],["Lettonie","Riga","Europe"],["Estonie","Tallinn","Europe"],["Finlande","Helsinki","Europe"],["Suède","Stockholm","Europe"],["Norvège","Oslo","Europe"],["Danemark","Copenhague","Europe"],["Islande","Reykjavik","Europe"],
+    ["États-Unis","Washington","Amérique du Nord",["Washington DC","Washington D C"]],["Mexique","Mexico","Amérique du Nord",["Mexico City","Mexico City"]],["Guatemala","Guatemala","Amérique du Nord",["Guatemala City"]],["Belize","Belmopan","Amérique du Nord"],["Honduras","Tegucigalpa","Amérique du Nord"],["Salvador","San Salvador","Amérique du Nord"],["Nicaragua","Managua","Amérique du Nord"],["Costa Rica","San José","Amérique du Nord",["San Jose"]],["Panama","Panama","Amérique du Nord",["Panama City"]],["Cuba","La Havane","Amérique du Nord"],["Jamaïque","Kingston","Amérique du Nord"],["Haïti","Port-au-Prince","Amérique du Nord"],["République dominicaine","Saint-Domingue","Amérique du Nord"],["Colombie","Bogotá","Amérique du Sud",["Bogota"]],["Venezuela","Caracas","Amérique du Sud"],["Guyana","Georgetown","Amérique du Sud"],["Suriname","Paramaribo","Amérique du Sud"],["Équateur","Quito","Amérique du Sud"],["Pérou","Lima","Amérique du Sud"],["Chili","Santiago","Amérique du Sud"],["Argentine","Buenos Aires","Amérique du Sud"],["Uruguay","Montevideo","Amérique du Sud"],["Paraguay","Asunción","Amérique du Sud",["Asuncion"]],["Brésil","Brasília","Amérique du Sud",["Brasilia"]],
+    ["Maroc","Rabat","Afrique"],["Algérie","Alger","Afrique"],["Tunisie","Tunis","Afrique"],["Libye","Tripoli","Afrique"],["Égypte","Le Caire","Afrique"],["Mauritanie","Nouakchott","Afrique"],["Sénégal","Dakar","Afrique"],["Gambie","Banjul","Afrique"],["Guinée","Conakry","Afrique"],["Sierra Leone","Freetown","Afrique"],["Liberia","Monrovia","Afrique"],["Ghana","Accra","Afrique"],["Togo","Lomé","Afrique"],["Bénin","Porto-Novo","Afrique"],["Nigeria","Abuja","Afrique"],["Niger","Niamey","Afrique"],["Tchad","N'Djamena","Afrique",["Ndjamena"]],["Cameroun","Yaoundé","Afrique"],["République centrafricaine","Bangui","Afrique"],["Gabon","Libreville","Afrique"],["République du Congo","Brazzaville","Afrique"],["République démocratique du Congo","Kinshasa","Afrique"],["Angola","Luanda","Afrique"],["Zambie","Lusaka","Afrique"],["Zimbabwe","Harare","Afrique"],["Botswana","Gaborone","Afrique"],["Namibie","Windhoek","Afrique"],["Mozambique","Maputo","Afrique"],["Malawi","Lilongwe","Afrique"],["Tanzanie","Dodoma","Afrique"],["Kenya","Nairobi","Afrique"],["Ouganda","Kampala","Afrique"],["Rwanda","Kigali","Afrique"],["Burundi","Gitega","Afrique"],["Éthiopie","Addis-Abeba","Afrique",["Addis Ababa"]],["Somalie","Mogadiscio","Afrique"],["Djibouti","Djibouti","Afrique"],["Érythrée","Asmara","Afrique"],["Soudan","Khartoum","Afrique"],["Soudan du Sud","Djouba","Afrique"],["Madagascar","Antananarivo","Afrique"],["Maurice","Port-Louis","Afrique"],["Seychelles","Victoria","Afrique"],
+    ["Afghanistan","Kaboul","Asie"],["Pakistan","Islamabad","Asie"],["Inde","New Delhi","Asie"],["Népal","Katmandou","Asie"],["Bhoutan","Thimphou","Asie"],["Bangladesh","Dacca","Asie"],["Chine","Pékin","Asie"],["Mongolie","Oulan-Bator","Asie"],["Corée du Nord","Pyongyang","Asie"],["Corée du Sud","Séoul","Asie"],["Japon","Tokyo","Asie"],["Taïwan","Taipei","Asie"],["Myanmar","Naypyidaw","Asie"],["Thaïlande","Bangkok","Asie"],["Laos","Vientiane","Asie"],["Cambodge","Phnom Penh","Asie"],["Vietnam","Hanoï","Asie"],["Singapour","Singapour","Asie"],["Philippines","Manille","Asie"],["Brunei","Bandar Seri Begawan","Asie"],["Timor oriental","Dili","Asie"],["Ouzbékistan","Tachkent","Asie"],["Kazakhstan","Astana","Asie"],["Tadjikistan","Douchanbé","Asie"],["Kirghizistan","Bichkek","Asie"],["Turkménistan","Achgabat","Asie"],["Jordanie","Amman","Asie"],["Liban","Beyrouth","Asie"],["Syrie","Damas","Asie"],["Irak","Bagdad","Asie"],["Iran","Téhéran","Asie"],["Arabie saoudite","Riyad","Asie"],["Émirats arabes unis","Abou Dabi","Asie"],["Qatar","Doha","Asie"],["Bahreïn","Manama","Asie"],["Oman","Mascate","Asie"],
+    ["Australie","Canberra","Océanie"],["Nouvelle-Zélande","Wellington","Océanie"],["Papouasie-Nouvelle-Guinée","Port Moresby","Océanie"],["Fidji","Suva","Océanie"],["Samoa","Apia","Océanie"],["Tonga","Nuku'alofa","Océanie"],["Vanuatu","Port-Vila","Océanie"],["Îles Salomon","Honiara","Océanie"],["Kiribati","Tarawa-Sud","Océanie"],["Tuvalu","Funafuti","Océanie"],["Îles Marshall","Majuro","Océanie"],["États fédérés de Micronésie","Palikir","Océanie"],["Palaos","Ngerulmud","Océanie"]
+  ];
+  const ANIMAL_CLASSES=[
+    ["la chauve-souris","mammifère"],["le dauphin","mammifère"],["la baleine","mammifère"],["l'ornithorynque","mammifère"],["le kangourou","mammifère"],["le koala","mammifère"],["le lion","mammifère"],["la girafe","mammifère"],["le phoque","mammifère"],["la loutre","mammifère"],["le hérisson","mammifère"],["le manchot","oiseau"],["l'autruche","oiseau"],["le colibri","oiseau"],["l'albatros","oiseau"],["le flamant rose","oiseau"],["le kiwi","oiseau"],["le crocodile","reptile"],["la tortue","reptile"],["le gecko","reptile"],["le caméléon","reptile"],["la grenouille","amphibien"],["la salamandre","amphibien"],["l'axolotl","amphibien"],["le crapaud","amphibien"],["le requin","poisson"],["l'hippocampe","poisson"],["le thon","poisson"],["la murène","poisson"],["la pieuvre","mollusque"],["l'escargot","mollusque"],["l'araignée","arachnide"],["le scorpion","arachnide"],["le crabe","crustacé"],["l'abeille","insecte"],["le papillon","insecte"],["la libellule","insecte"],["la méduse","cnidaire"]
+  ];
+  const ELEMENTS=[
+    ["hydrogène","H"],["hélium","He"],["lithium","Li"],["béryllium","Be"],["bore","B"],["carbone","C"],["azote","N"],["oxygène","O"],["fluor","F"],["néon","Ne"],["sodium","Na"],["magnésium","Mg"],["aluminium","Al"],["silicium","Si"],["phosphore","P"],["soufre","S"],["chlore","Cl"],["argon","Ar"],["potassium","K"],["calcium","Ca"],["fer","Fe"],["cuivre","Cu"],["zinc","Zn"],["argent","Ag"],["or","Au"],["mercure","Hg"],["plomb","Pb"],["étain","Sn"],["iode","I"],["nickel","Ni"],["cobalt","Co"],["uranium","U"]
+  ];
+  const WORKS=[
+    ["Le Petit Prince","Antoine de Saint-Exupéry"],["Les Misérables","Victor Hugo"],["Notre-Dame de Paris","Victor Hugo"],["Madame Bovary","Gustave Flaubert"],["Le Rouge et le Noir","Stendhal"],["Germinal","Émile Zola"],["L'Étranger","Albert Camus"],["La Peste","Albert Camus"],["Candide","Voltaire"],["Le Cid","Pierre Corneille"],["Phèdre","Jean Racine"],["Les Fleurs du mal","Charles Baudelaire"],["À la recherche du temps perdu","Marcel Proust"],["Vingt mille lieues sous les mers","Jules Verne"],["Le Tour du monde en quatre-vingts jours","Jules Verne"],["Voyage au centre de la Terre","Jules Verne"],["Alice au pays des merveilles","Lewis Carroll"],["Orgueil et Préjugés","Jane Austen"],["Frankenstein","Mary Shelley"],["Dracula","Bram Stoker"],["Les Aventures de Tom Sawyer","Mark Twain"],["Moby Dick","Herman Melville"],["Les Raisins de la colère","John Steinbeck"],["Gatsby le Magnifique","F. Scott Fitzgerald"],["1984","George Orwell"],["La Ferme des animaux","George Orwell"],["Le Seigneur des anneaux","J. R. R. Tolkien"],["Le Hobbit","J. R. R. Tolkien"],["Harry Potter à l'école des sorciers","J. K. Rowling"],["Le Lion, la Sorcière blanche et l'Armoire magique","C. S. Lewis"],["Le Vieil Homme et la Mer","Ernest Hemingway"],["Don Quichotte","Miguel de Cervantes"],["Cent ans de solitude","Gabriel García Márquez"],["Le Nom de la rose","Umberto Eco"],["Le Procès","Franz Kafka"],["La Métamorphose","Franz Kafka"],["Crime et Châtiment","Fiodor Dostoïevski"],["Les Frères Karamazov","Fiodor Dostoïevski"],["Anna Karénine","Léon Tolstoï"],["Guerre et Paix","Léon Tolstoï"],["Le Maître et Marguerite","Mikhaïl Boulgakov"],["Le Comte de Monte-Cristo","Alexandre Dumas"],["Les Trois Mousquetaires","Alexandre Dumas"],["La Divine Comédie","Dante Alighieri"],["L'Iliade","Homère"],["L'Odyssée","Homère"],["Hamlet","William Shakespeare"],["Roméo et Juliette","William Shakespeare"],["Macbeth","William Shakespeare"],["Le Songe d'une nuit d'été","William Shakespeare"],["Le Prince","Nicolas Machiavel"],["Le Parfum","Patrick Süskind"],["Le Petit Nicolas","René Goscinny"],["Le Monde de Sophie","Jostein Gaarder"],["Le Livre de la jungle","Rudyard Kipling"],["Le Magicien d'Oz","L. Frank Baum"],["Les Aventures de Huckleberry Finn","Mark Twain"],["Le Meilleur des mondes","Aldous Huxley"],["La Couleur des sentiments","Kathryn Stockett"]
+  ];
+  const LANDMARKS=[
+    ["la tour Eiffel","Paris","France"],["Big Ben","Londres","Royaume-Uni"],["le Colisée","Rome","Italie"],["la tour de Pise","Pise","Italie"],["la Sagrada Família","Barcelone","Espagne"],["la porte de Brandebourg","Berlin","Allemagne"],["le pont Charles","Prague","Tchéquie"],["le palais de Schönbrunn","Vienne","Autriche"],["la Grand-Place","Bruxelles","Belgique"],["le Rijksmuseum","Amsterdam","Pays-Bas"],["la Petite Sirène","Copenhague","Danemark"],["l'Acropole","Athènes","Grèce"],["Sainte-Sophie","Istanbul","Turquie"],["le Burj Khalifa","Dubaï","Émirats arabes unis"],["le Taj Mahal","Agra","Inde"],["Pétra","Wadi Musa","Jordanie"],["les pyramides de Gizeh","Gizeh","Égypte"],["le Christ Rédempteur","Rio de Janeiro","Brésil"],["la statue de la Liberté","New York","États-Unis"],["le Golden Gate Bridge","San Francisco","États-Unis"],["Chichén Itzá","Tinum","Mexique"],["Angkor Wat","Siem Reap","Cambodge"],["l'opéra de Sydney","Sydney","Australie"],["la Sky Tower","Auckland","Nouvelle-Zélande"],["le mont Fuji","Fujinomiya","Japon"],["la montagne de la Table","Le Cap","Afrique du Sud"],["le Kilimandjaro","Moshi","Tanzanie"],["les chutes Victoria","Livingstone","Zambie",["Zimbabwe"]],["les moaï","Hanga Roa","Chili"],["la place Rouge","Moscou","Russie"],["le château de Neuschwanstein","Schwangau","Allemagne"],["la mosquée Cheikh Zayed","Abou Dabi","Émirats arabes unis"],["la Cité interdite","Pékin","Chine"],["la tour CN","Toronto","Canada"],["le Capitole","Washington","États-Unis"],["la cathédrale Saint-Basile","Moscou","Russie"],["le château de Prague","Prague","Tchéquie"],["la porte d'Ishtar","Berlin","Allemagne"],["le temple d'Or","Amritsar","Inde"],["le Potala","Lhassa","Chine"],["le château de Himeji","Himeji","Japon"],["la forteresse de Suomenlinna","Helsinki","Finlande"],["la vieille ville de Dubrovnik","Dubrovnik","Croatie"],["le monastère de Rila","Rila","Bulgarie"],["la mosquée bleue","Istanbul","Turquie"],["le château de Buda","Budapest","Hongrie"],["le palais de Topkapi","Istanbul","Turquie"],["le mont Saint-Michel","Le Mont-Saint-Michel","France"],["la cathédrale de Cologne","Cologne","Allemagne"],["le pont du Gard","Vers-Pont-du-Gard","France"]
+  ];
+  const COUNTRY_ALIASES={"États-Unis":["USA","United States","États Unis d'Amérique"],"Royaume-Uni":["UK","United Kingdom"],"Tchéquie":["République tchèque","Czechia"],"Chine":["China"],"Japon":["Japan"],"Brésil":["Brazil"],"Corée du Sud":["South Korea"],"Corée du Nord":["North Korea"],"Émirats arabes unis":["UAE","United Arab Emirates"],"Nouvelle-Zélande":["New Zealand"]};
+  const CAPITAL_ALIASES={"Royaume-Uni":["London"],"Italie":["Roma"],"Tchéquie":["Praha"],"Chine":["Beijing"],"Grèce":["Athens"],"Égypte":["Cairo"],"États-Unis":["Washington DC","Washington D C"],"Japon":["Tokyo"]};
+  function slug(value){return normalizeAnswer(value).replace(/\s+/g,"-")}
+  function buildQuestionBank(){
+    const bank=CLASSIC_QUESTIONS.map((q,i)=>({id:"classic-"+i,c:q.c,d:q.d,q:q.q,a:q.a,aliases:[q.a],e:q.e})).filter(q=>q.id!=="classic-2"&&q.id!=="classic-8");
+    const capitalForms=["Quelle est la capitale du pays « {x} » ?","Quelle ville est la capitale nationale de « {x} » ?","Comment se nomme la capitale de « {x} » ?","« {x} » a pour capitale quelle ville ?","Quel est le nom de la ville capitale de « {x} » ?","Quelle ville faut-il associer au titre de capitale de « {x} » ?"];
+    const countryForms=["La ville de {x} est la capitale de quel pays ?","Quel pays a pour capitale « {x} » ?","La ville de « {x} » est la capitale de quel pays ?","De quel pays « {x} » est-elle la capitale ?","À quel pays associe-t-on la capitale nommée « {x} » ?"];
+    const continentForms=["Sur quel continent se trouve {x} ?","À quel continent appartient le pays « {x} » ?","Quel continent abrite « {x} » ?","Dans quelle grande région du monde se situe « {x} » ?","« {x} » se situe sur quel continent ?"];
+    COUNTRY_DATA.forEach((row)=>{
+      const country=row[0],capital=row[1],continent=row[2],extra=row[3]||[],key=slug(country);
+      capitalForms.forEach((form,i)=>bank.push({id:"capital-"+key+"-"+i,c:"Géographie",d:2,q:form.replace("{x}",country),a:capital,aliases:[capital].concat(extra,CAPITAL_ALIASES[country]||[]),e:capital+" est la capitale de "+country+"."}));
+      countryForms.forEach((form,i)=>bank.push({id:"country-"+key+"-"+i,c:"Géographie",d:3,q:form.replace("{x}",capital),a:country,aliases:[country].concat(row[4]||[],COUNTRY_ALIASES[country]||[]),e:capital+" est la capitale de "+country+"."}));
+      continentForms.forEach((form,i)=>bank.push({id:"continent-"+key+"-"+i,c:"Géographie",d:2,q:form.replace("{x}",country),a:continent,aliases:[continent],e:country+" se situe sur le continent "+continent+"."}));
+    });
+    ANIMAL_CLASSES.forEach((row,i)=>{
+      const animal=row[0],group=row[1];
+      ["À quelle classe appartient "+animal+" ?","Quel est le groupe zoologique de "+animal+" ?","Dans la classification animale, "+animal+" fait partie de quel groupe ?"].forEach((q,j)=>bank.push({id:"animal-class-"+i+"-"+j,c:"Sciences",d:2,q:q,a:group,aliases:[group,group+"s"],e:animal+" appartient au groupe des "+group+"s."}));
+    });
+    ELEMENTS.forEach((row,i)=>{
+      const name=row[0],symbol=row[1];
+      ["Quel est le symbole chimique de l'élément "+name+" ?","Quelle abréviation représente "+name+" dans le tableau périodique ?","Par quelles lettres "+name+" est-il représenté en chimie ?","Quel symbole trouve-t-on pour "+name+" dans le tableau périodique ?"].forEach((q,j)=>bank.push({id:"element-symbol-"+i+"-"+j,c:"Sciences",d:2,q:q,a:symbol,aliases:[symbol],e:"L'élément "+name+" a pour symbole "+symbol+"."}));
+      ["Quel élément chimique porte le symbole "+symbol+" ?","À quel élément correspond le symbole "+symbol+" ?","Quel nom se cache derrière le symbole chimique "+symbol+" ?","Dans le tableau périodique, quel élément est abrégé en "+symbol+" ?"].forEach((q,j)=>bank.push({id:"element-name-"+i+"-"+j,c:"Sciences",d:3,q:q,a:name,aliases:[name],e:"Le symbole "+symbol+" désigne "+name+"."}));
+    });
+    WORKS.forEach((row,i)=>{
+      const title=row[0],author=row[1];
+      ["Qui a écrit « "+title+" » ?","« "+title+" » est une œuvre de quel auteur ?","Quel écrivain est l'auteur de « "+title+" » ?","À quel écrivain doit-on le livre « "+title+" » ?"].forEach((q,j)=>bank.push({id:"work-"+i+"-"+j,c:"Littérature",d:2,q:q,a:author,aliases:[author],e:"« "+title+" » est une œuvre de "+author+"."}));
+    });
+    const cityCounts=LANDMARKS.reduce((counts,row)=>{counts[row[1]]=(counts[row[1]]||0)+1;return counts},{});
+    LANDMARKS.forEach((row,i)=>{
+      const name=row[0],city=row[1],country=row[2];
+      const explanation=row[3]?"Les chutes Victoria sont à la frontière entre la "+country+" et le "+row[3][0]+".":name+" se trouve à "+city+", en "+country+".";
+      bank.push({id:"landmark-city-"+i,c:"Géographie",d:2,q:"Dans quelle ville se trouve "+name+" ?",a:city,aliases:[city],e:explanation});
+      bank.push({id:"landmark-country-"+i,c:"Géographie",d:2,q:"Dans quel pays peut-on visiter "+name+" ?",a:country,aliases:[country].concat(row[3]||[],COUNTRY_ALIASES[country]||[]),e:explanation});
+      if(cityCounts[city]===1)bank.push({id:"landmark-name-"+i,c:"Culture générale",d:3,q:"Quel lieu célèbre est associé à la ville de "+city+" ?",a:name.replace(/^(le |la |l')/i,""),aliases:[name,name.replace(/^(le |la |l')/i,"")],e:explanation});
+    });
+    return bank;
+  }
+  const QUESTION_BANK=buildQuestionBank();
+  const BONUS_ITEMS=[
+    {id:"sonar",name:"Écho sonar",cost:28,icon:"⌁",description:"Révèle les premières lettres de la réponse en cours."},
+    {id:"boost",name:"Propulsion x2",cost:42,icon:"↟",description:"Double la profondeur gagnée à ta prochaine bonne réponse."},
+    {id:"air",name:"Réserve d'air",cost:55,icon:"◉",description:"Ajoute une vie pendant la plongée, jusqu'à cinq."}
+  ];
+  const COLLECTIBLES=[
+    {id:"default",name:"Coque d'origine",cost:0,icon:"◌",description:"La peinture classique de la sonde."},
+    {id:"coral",name:"Coque corail",cost:110,icon:"✿",description:"Une coque rose et dorée inspirée des récifs."},
+    {id:"pearl",name:"Nacre polaire",cost:165,icon:"◇",description:"Une finition claire qui brille dans le noir."},
+    {id:"abyss",name:"Spectre abyssal",cost:230,icon:"✦",description:"Un éclat violet venu des fosses profondes."},
+    {id:"aurora",name:"Balise aurora",cost:290,icon:"✧",description:"Une lueur émeraude pour ton sous-marin."}
+  ];
+  let prefs = loadPrefs();
+  if(!Array.isArray(prefs.seenQuestions)){
+    prefs.seenQuestions=CLASSIC_QUESTIONS.map((_,i)=>"classic-"+i).filter(id=>id!=="classic-2"&&id!=="classic-8");savePrefs();
+  }else{
+    const migrated=new Set(prefs.seenQuestions);
+    prefs.seenQuestions.forEach(id=>{
+      let match=id.match(/^(capital|country|continent)-(.+)$/);
+      if(match&&!/-\d+$/.test(id))migrated.add(id+"-0");
+      match=id.match(/^(animal-class|element-symbol|element-name)-(\d+)$/);
+      if(match)migrated.add(match[1]+"-"+match[2]+"-0");
+    });
+    prefs.seenQuestions=Array.from(migrated);savePrefs();
+  }
+  let game = null, toastTimer = 0, lastZone = 0, audio = null, sfxFilter = null, musicFilter = null, musicBus = null, musicVoices = [], musicTimer = null, musicChordIndex = 0, waterNoiseGain = null;
+  function loadPrefs(){
+    const defaults={best:0,games:0,totalCorrect:0,totalWrong:0,bestStreak:0,coins:60,inventory:{sonar:0,boost:0,air:0},collection:["default"],equippedSkin:"default",seenQuestions:null,sound:true,volume:.38,music:true,musicVolume:.34,reducedMotion:false};
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORE)||"{}");
+      const merged=Object.assign({},defaults,saved);
+      merged.inventory=Object.assign({},defaults.inventory,saved.inventory||{});
+      merged.collection=Array.isArray(saved.collection)?saved.collection:defaults.collection.slice();
+      if(!merged.collection.includes("default"))merged.collection.unshift("default");
+      if(!Number.isFinite(merged.coins))merged.coins=defaults.coins;
+      merged.coins=Math.max(0,merged.coins);
+      merged.volume=Number.isFinite(merged.volume)?Math.max(0,Math.min(1,merged.volume)):defaults.volume;
+      merged.musicVolume=Number.isFinite(merged.musicVolume)?Math.max(0,Math.min(1,merged.musicVolume)):defaults.musicVolume;
+      if(Array.isArray(merged.seenQuestions))merged.seenQuestions=Array.from(new Set(merged.seenQuestions));
+      return merged;
+    }catch(_){return defaults}
+  }
+  function savePrefs(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(_){}}
+  function el(tag,cls,text){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!==undefined)n.textContent=text;
+    return n;
+  }
+  function button(label,cls,action){
+    const b=el("button","btn"+(cls?" "+cls:""),label);b.type="button";b.addEventListener("click",action);return b;
+  }
+  function setPanel(...nodes){panel.replaceChildren(...nodes);panel.scrollTop=0}
+  function fmt(value){return Math.max(0,Math.round(value)).toLocaleString("fr-FR")}
+  function normalizeAnswer(value){
+    const subs={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};
+    return String(value||"").toLocaleLowerCase("fr-FR").replace(/[₀-₉]/g,ch=>subs[ch]||ch)
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ")
+      .replace(/[,.;:!?()[\]{}]/g," ").replace(/[^a-z0-9+-]+/g," ").trim().replace(/\s+/g," ")
+      .replace(/^(le|la|les|l|un|une|des|du|de)\s+/,"");
+  }
+  function unseenCount(){
+    const seen=new Set(prefs.seenQuestions||[]);
+    return QUESTION_BANK.reduce((count,q)=>count+(seen.has(q.id)?0:1),0);
+  }
+  function zoneFor(depth){let i=0;for(let n=1;n<ZONES.length;n++)if(depth>=ZONES[n].at)i=n;return i}
+  function updateHud(){
+    const depth=game?game.depth:0, zi=zoneFor(depth), zone=ZONES[zi];
+    const submerged=!!(game&&game.correct>0), nextZone=ZONES[zi+1];
+    const descent=Math.sqrt(Math.min(1,depth/GOAL));
+    app.dataset.zone=String(zi);depthValue.textContent=depth?"−"+fmt(depth):"000";zoneLabel.textContent=zone.name;
+    nextZoneLabel.textContent=nextZone?"Prochain biome dans "+fmt(nextZone.at-depth)+" m · "+nextZone.name:"Zone ultime · objectif "+fmt(GOAL)+" m";
+    app.classList.toggle("submarine-mode",submerged);
+    syncUnderwaterAudio(submerged);
+    app.style.setProperty("--boat-opacity",String(depth?Math.max(.2,1-depth/2600):1));
+    app.style.setProperty("--sub-opacity",submerged?"1":"0");
+    app.style.setProperty("--submarine-top",(34+descent*20)+"%");
+    recordValue.textContent=fmt(prefs.best)+" m";streakValue.textContent="× "+(game?game.streak:0);
+    if(game){
+      livesValue.replaceChildren();
+      for(let i=0;i<game.maxLives;i++){const dot=el("span","life"+(i>=game.lives?" lost":""));dot.setAttribute("aria-hidden","true");livesValue.append(dot)}
+      livesValue.setAttribute("aria-label",game.lives+" vie"+(game.lives===1?"":"s"));
+    }else{livesValue.replaceChildren();livesValue.setAttribute("aria-label","3 vies")}
+    $("#settingsBtn").classList.toggle("hidden",!!game);
+    $("#brandHome").style.pointerEvents=game?"none":"auto";
+    const progress=Math.min(100,depth/GOAL*100);depthLine.style.setProperty("--marker",progress+"%");
+    if(zi!==lastZone&&game){lastZone=zi;showZone(zone.name,zone.sub);playTone("zone");}
+  }
+  function showZone(name,description){
+    zoneToast.textContent="SECTEUR · "+name+(description?" · "+description:"");zoneToast.classList.add("show");clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>zoneToast.classList.remove("show"),2300);
+  }
+  function popDepth(amount){
+    depthPop.textContent="+"+fmt(amount)+" M";depthPop.classList.remove("show");void depthPop.offsetWidth;depthPop.classList.add("show");
+    flash.classList.remove("on");void flash.offsetWidth;flash.classList.add("on");
+  }
+  function celebrateCorrect(){
+    if(prefs.reducedMotion)return;
+    app.classList.remove("answer-correct");void app.offsetWidth;app.classList.add("answer-correct");
+    const burst=el("div","correct-burst");const count=18;
+    for(let i=0;i<count;i++){
+      const spark=el("span");const angle=(Math.PI*2*i/count)+Math.random()*.18,distance=28+Math.random()*72;
+      spark.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+      spark.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+      burst.append(spark);
+    }
+    app.append(burst);setTimeout(()=>{burst.remove();app.classList.remove("answer-correct")},1000);
+  }
+  function shuffle(list){
+    const copy=list.slice();
+    for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+    return copy;
+  }
+  function getNextQuestion(){
+    if(!game.deck.length)return null;
+    const difficulty=Math.min(3,1+Math.floor(game.depth/1700));
+    let eligible=game.deck.filter(q=>q.d<=difficulty+1);
+    if(!eligible.length)eligible=game.deck;
+    const categories=Array.from(new Set(eligible.map(q=>q.c)));
+    const least=Math.min(...categories.map(c=>game.categoryCounts[c]||0));
+    const category=categories.filter(c=>(game.categoryCounts[c]||0)===least)[Math.floor(Math.random()*categories.filter(c=>(game.categoryCounts[c]||0)===least).length)];
+    const selected=eligible.find(q=>q.c===category);
+    const index=game.deck.indexOf(selected);
+    game.categoryCounts[category]=(game.categoryCounts[category]||0)+1;
+    return game.deck.splice(index,1)[0];
+  }
+  function startGame(){
+    const seen=new Set(prefs.seenQuestions||[]);
+    const available=QUESTION_BANK.filter(q=>!seen.has(q.id));
+    if(!available.length){
+      const head=el("div","panel-head");head.append(el("span","tag","EXPÉDITION COMPLÈTE"));
+      setPanel(head,el("h2","","Tu as tout exploré."),el("p","lede","Toutes les "+fmt(QUESTION_BANK.length)+" questions différentes de cette banque ont déjà été posées sur cet appareil."),button("Retour à l'accueil","",homePanel));
+      return;
+    }
+    game={depth:0,lives:LIFE_MAX,maxLives:5,streak:0,bestStreak:0,correct:0,wrong:0,answered:0,earnedCoins:0,deck:shuffle(available),categoryCounts:{},current:null,locked:false,boostArmed:false,hintUsed:false};
+    app.dataset.skin=prefs.equippedSkin||"default";
+    lastZone=0;updateHud();nextQuestion();playTone("start");syncMusic();
+  }
+  function nextQuestion(){
+    if(!game)return;
+    if(game.depth>=GOAL)return finishGame(true);
+    game.current=getNextQuestion();
+    if(!game.current)return finishGame(false);
+    game.answered++;game.locked=false;game.hintUsed=false;
+    if(!prefs.seenQuestions.includes(game.current.id)){prefs.seenQuestions.push(game.current.id);savePrefs()}
+    renderQuestion();
+  }
+  function renderQuestion(){
+    const q=game.current;
+    const head=el("div","panel-head");
+    const tag=el("span","tag",q.c+" · "+["","Explorateur","Plongeur","Océanographe"][q.d]);
+    const count=el("span","q-count","QUESTION "+String(game.answered).padStart(2,"0")+" · ◈ "+fmt(prefs.coins));
+    head.append(tag,count);
+    const title=el("h2","question",q.q);
+    const form=el("form","answer-form");
+    const input=document.createElement("input");input.className="answer-input";input.type="text";input.maxLength=140;input.autocomplete="off";input.autocapitalize="sentences";input.spellcheck=false;input.placeholder="Écris ta réponse…";input.setAttribute("aria-label","Ta réponse");
+    const submit=el("button","btn","Valider");submit.type="submit";form.append(input,submit);
+    const msg=el("p","footer-note","Écris ta réponse puis appuie sur Entrée ou sur Valider.");
+    form.addEventListener("submit",event=>{event.preventDefault();if(!input.value.trim()){msg.textContent="Écris une réponse avant de valider.";input.focus();return}submitAnswer(input.value.trim())});
+    const tools=el("div","bonus-row");
+    const hint=el("button","bonus-btn","⌁ Sonar · "+(prefs.inventory.sonar||0));hint.type="button";hint.disabled=!prefs.inventory.sonar;
+    hint.addEventListener("click",()=>useSonar(hint,msg));
+    const boost=el("button","bonus-btn",game.boostArmed?"↟ Propulsion activée":"↟ Propulsion · "+(prefs.inventory.boost||0));boost.type="button";boost.disabled=!prefs.inventory.boost||game.boostArmed;
+    boost.addEventListener("click",()=>armBoost(boost));
+    const air=el("button","bonus-btn","◉ Réserve d'air · "+(prefs.inventory.air||0));air.type="button";air.disabled=!prefs.inventory.air||game.lives>=game.maxLives;
+    air.addEventListener("click",()=>useAir(air));
+    tools.append(hint,boost,air);
+    setPanel(head,title,form,tools,msg);input.focus({preventScroll:true});
+  }
+  function useSonar(buttonNode,message){
+    if(!game||game.hintUsed||!prefs.inventory.sonar)return;
+    const answer=String(game.current.a).trim(),letters=answer.slice(0,Math.min(2,answer.length));
+    prefs.inventory.sonar--;game.hintUsed=true;
+    message.className="bonus-hint";message.textContent="Écho sonar : la réponse commence par « "+letters+"… » et contient "+answer.length+" caractères.";
+    buttonNode.disabled=true;buttonNode.textContent="⌁ Sonar utilisé";savePrefs();
+  }
+  function armBoost(buttonNode){
+    if(!game||game.boostArmed||!prefs.inventory.boost)return;
+    prefs.inventory.boost--;game.boostArmed=true;buttonNode.disabled=true;buttonNode.textContent="↟ Propulsion activée";savePrefs();
+  }
+  function useAir(buttonNode){
+    if(!game||game.lives>=game.maxLives||!prefs.inventory.air)return;
+    prefs.inventory.air--;game.lives++;updateHud();
+    buttonNode.disabled=game.lives>=game.maxLives||!prefs.inventory.air;
+    buttonNode.textContent="◉ Air ajouté · "+(prefs.inventory.air||0);
+    savePrefs();playTone("zone");
+  }
+  function submitAnswer(answer){
+    if(!game||game.locked)return;
+    game.locked=true;
+    const q=game.current,correct=(q.aliases||[q.a]).some(value=>normalizeAnswer(value)===normalizeAnswer(answer));
+    const gainBase=140;let bonus=0,gain=0,coinGain=0;
+    if(correct){
+      const firstDive=game.correct===0;
+      game.correct++;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);
+      prefs.totalCorrect++;prefs.bestStreak=Math.max(prefs.bestStreak,game.bestStreak);
+      if(game.streak===3)bonus=100;
+      if(game.streak===5)bonus=260;
+      if(game.streak>5&&game.streak%5===0)bonus=260;
+      gain=Math.min((gainBase+bonus)*(game.boostArmed?2:1),GOAL-game.depth);game.boostArmed=false;
+      game.depth=Math.min(GOAL,game.depth+gain);popDepth(gain);celebrateCorrect();playTone("correct");
+      coinGain=8+(bonus?5:0);prefs.coins+=coinGain;game.earnedCoins+=coinGain;
+      updateHud();
+      if(firstDive)playTone("dive");
+    }else{
+      game.wrong++;game.lives--;game.streak=0;prefs.totalWrong++;playTone("wrong");updateHud();
+    }
+    savePrefs();
+    const feedback=el("div","feedback"+(correct?"":" bad"));
+    const mark=el("span","feedback-mark",correct?"✓":"!");
+    const content=el("div");
+    const title=el("div","feedback-title",correct?(bonus?"Belle série ! Bonus profondeur":"Bonne réponse"):"Pas cette fois");
+    const gainNode=el("span","gain",correct?"+"+fmt(gain)+" m · +"+coinGain+" ◈":"−1 vie");title.append(gainNode);
+    const copy=el("p","feedback-copy",correct?q.e:"Réponse reçue : « "+answer+" ».");
+    if(!correct){const answerLine=el("p","feedback-copy","La bonne réponse était : "+q.a+".");answerLine.style.marginTop="5px";const explanation=el("p","feedback-copy",q.e);explanation.style.marginTop="5px";content.append(title,copy,answerLine,explanation)}
+    else content.append(title,copy);
+    feedback.append(mark,content);
+    const next=button(game.lives<=0?"Voir mon résultat":correct&&game.depth>=GOAL?"Terminer la plongée":"Reprendre ma plongée","",()=>{
+      if(game.lives<=0)return finishGame(false);
+      if(game.depth>=GOAL)return finishGame(true);
+      nextQuestion();
+    });
+    const note=el("p","footer-note",correct?"La sonde poursuit sa descente.":"Pause de sécurité : reprends quand tu es prêt.");
+    const titleQuestion=$(".question",panel);if(titleQuestion)titleQuestion.textContent=correct?"Réponse validée":(game.lives<=0?"Réserve d'air épuisée":"Une erreur de navigation");
+    const row=el("div","button-row");row.append(next);
+    setPanel(titleQuestion,feedback,row,note);
+    next.focus({preventScroll:true});
+  }
+  function homePanel(){
+    game=null;updateHud();
+    const head=el("div","panel-head");head.append(el("span","tag","JOURNAL DE BORD"),el("span","coin-pill","◈ "+fmt(prefs.coins)+" PIÈCES"));
+    const title=el("h1","intro-title");title.append(document.createTextNode("La surface n'est qu'un "),el("span","accent","début."));
+    const lead=el("p","lede","Écris tes réponses, explore les eaux profondes et gagne des pièces pour améliorer ta sonde. "+fmt(QUESTION_BANK.length)+" questions de culture générale t'attendent, sans calculs. Une question déjà affichée ne revient plus.");
+    const row=el("div","button-row");row.append(button("Commencer la plongée","",startGame),button("Boutique","secondary small",()=>showShop()),button("Records","secondary small",showRecords),button("Paramètres","secondary small",showSettings));
+    const rules=el("div","rules");rules.append(el("span","rules-mark","✦"),el("span","","Tu commences sur un bateau qui reste à la surface. Chaque bonne réponse fait avancer le sous-marin de 120 m. Les biomes ont leurs propres seuils, et la distance jusqu'au prochain est toujours affichée."));
+    const stats=el("div","micro-stats");
+    [[fmt(prefs.best)+" m","RECORD"],[fmt(prefs.games),"PLONGÉES"],[fmt(prefs.totalCorrect),"BONNES RÉPONSES"],[fmt(unseenCount()),"QUESTIONS INÉDITES"]].forEach(([value,label])=>{const s=el("span","",label);s.prepend(el("b","",value));stats.append(s)});
+    setPanel(head,title,lead,row,rules,stats);
+  }
+  function finishGame(reached){
+    if(!game)return;
+    const finalDepth=game.depth,correct=game.correct,wrong=game.wrong,streak=game.bestStreak,zone=ZONES[zoneFor(finalDepth)].name;
+    const totalCoins=game.earnedCoins+Math.floor(finalDepth/250);prefs.coins+=Math.floor(finalDepth/250);
+    const newRecord=finalDepth>prefs.best;
+    if(newRecord)prefs.best=finalDepth;
+    prefs.games++;savePrefs();game=null;updateHud();playTone(reached?"finish":"end");
+    const head=el("div","panel-head");head.append(el("span","tag",reached?"MISSION ACCOMPLIE":"PLONGÉE TERMINÉE"),el("span","q-count",newRecord?"NOUVEAU RECORD":"JOURNAL DE BORD"));
+    const title=el("h2","",reached?"Les abysses sont à toi.":"La plongée s'achève ici.");
+    const lead=el("p","lede",newRecord?"Tu viens d'inscrire un nouveau record de profondeur.":reached?"Tu as atteint la zone la plus profonde. Prêt à explorer encore ?":"Chaque plongée est une nouvelle chance d'aller plus loin.");
+    const grid=el("div","result-grid");
+    [[fmt(finalDepth)+" m","Profondeur"],[fmt(correct),"Bonnes réponses"],["× "+streak,"Meilleure série"]].forEach(([value,label])=>{const card=el("div","result-card");card.append(el("span","",label),el("b","",value));grid.append(card)});
+    const detail=el("p","footer-note","Zone la plus profonde : "+zone+" · "+fmt(wrong)+" erreur"+(wrong===1?"":"s")+" · "+totalCoins+" pièces gagnées.");
+    const row=el("div","button-row");row.append(button("Replonger","",startGame),button("Boutique","secondary small",()=>showShop()),button("Accueil","secondary small",homePanel),button("Records","secondary small",showRecords));
+    setPanel(head,title,lead,grid,detail,row);
+  }
+  function showRecords(){
+    const head=el("div","panel-head");head.append(el("span","tag","JOURNAL DE BORD"),el("span","q-count","ENREGISTRÉ SUR CET APPAREIL"));
+    const title=el("h2","","Tes records");
+    const grid=el("div","result-grid");
+    [[fmt(prefs.best)+" m","Profondeur record"],[fmt(prefs.games),"Plongées"],[fmt(prefs.bestStreak),"Réponses consécutives"],[fmt(prefs.totalCorrect),"Bonnes réponses"],[fmt(prefs.totalWrong),"Erreurs"],[fmt(QUESTION_BANK.length)+" questions","Culture générale"],[fmt(unseenCount()),"Encore inédites"],[fmt(prefs.coins)+" ◈","Pièces"]].forEach(([value,label])=>{const card=el("div","result-card");card.append(el("span","",label),el("b","",value));grid.append(card)});
+    const row=el("div","button-row");row.append(button("Retour","",homePanel),button("Recommencer","secondary small",startGame));
+    setPanel(head,title,grid,row,el("p","footer-note","Tes données restent dans le navigateur, même après fermeture de la page."));
+  }
+  function showShop(notice){
+    const head=el("div","panel-head");head.append(el("span","tag","ATELIER SOUS-MARIN"),el("span","coin-pill","◈ "+fmt(prefs.coins)+" PIÈCES"));
+    const title=el("h2","","Boutique des profondeurs");
+    const bonusTitle=el("div","shop-section","Bonus de plongée");
+    const bonusGrid=el("div","shop-grid");
+    BONUS_ITEMS.forEach(item=>{
+      const card=el("article","shop-card");card.append(el("span","item-icon",item.icon),el("strong","",item.name));
+      card.append(el("p","",item.description+" En stock : "+(prefs.inventory[item.id]||0)+"."));
+      const buy=button("Acheter · "+item.cost+" ◈","small",()=>{
+        if(prefs.coins<item.cost){showShop("Il te manque des pièces. Réponds juste pour en gagner.");return}
+        prefs.coins-=item.cost;prefs.inventory[item.id]=(prefs.inventory[item.id]||0)+1;savePrefs();showShop(item.name+" ajouté à ton inventaire.");
+      });card.append(buy);bonusGrid.append(card);
+    });
+    const collectTitle=el("div","shop-section","Collectibles · choisis la coque de ta sonde");
+    const ownedCount=prefs.collection.filter(id=>id!=="default").length;
+    collectTitle.append(el("span","collection-count",ownedCount+"/"+COLLECTIBLES.filter(item=>item.id!=="default").length+" trouvés"));
+    const skinGrid=el("div","shop-grid");
+    COLLECTIBLES.forEach(item=>{
+      const owned=prefs.collection.includes(item.id),equipped=prefs.equippedSkin===item.id;
+      const card=el("article","shop-card");card.append(el("span","item-icon",item.icon),el("strong","",item.name));
+      card.append(el("p","",item.description));
+      const action=button(equipped?"Équipé ✓":owned?"Équiper":"Trouver · "+item.cost+" ◈","small"+(owned?" secondary":""),()=>{
+        if(owned){prefs.equippedSkin=item.id;app.dataset.skin=item.id;savePrefs();showShop(item.name+" équipé.");return}
+        if(prefs.coins<item.cost){showShop("Il te manque des pièces pour ce collectible.");return}
+        prefs.coins-=item.cost;prefs.collection.push(item.id);prefs.equippedSkin=item.id;app.dataset.skin=item.id;savePrefs();showShop(item.name+" découvert et équipé !");
+      });
+      action.disabled=equipped;card.append(action);skinGrid.append(card);
+    });
+    const note=el("p","shop-note",notice||"Les pièces gagnées et les objets sont enregistrés sur cet appareil.");
+    const row=el("div","button-row");row.append(button("Retour à l'accueil","",homePanel));
+    setPanel(head,title,bonusTitle,bonusGrid,collectTitle,skinGrid,note,row);
+  }
+  function showSettings(){
+    const head=el("div","panel-head");head.append(el("span","tag","CONFIGURATION"),el("span","q-count","À TON RYTHME"));
+    const title=el("h2","","Paramètres");
+    const list=el("div","settings-list");
+    const musicRow=el("div","setting");
+    const musicInfo=el("div");musicInfo.append(el("strong","","Musique cozy"),el("small","","Une ambiance douce évolue avec la plongée."));
+    const musicLabel=el("label","switch");musicLabel.setAttribute("aria-label","Activer la musique d’ambiance");
+    const musicInput=document.createElement("input");musicInput.type="checkbox";musicInput.checked=prefs.music;
+    const musicTrack=el("span");musicLabel.append(musicInput,musicTrack);musicRow.append(musicInfo,musicLabel);
+    musicInput.addEventListener("change",()=>{prefs.music=musicInput.checked;savePrefs();syncMusic();updateMusicButton()});
+    const musicVolumeRow=el("div","setting");
+    const musicVolumeInfo=el("div");musicVolumeInfo.append(el("strong","","Volume de la musique"),el("small","","Ajuste le niveau de la nappe sonore."));
+    const musicVolume=document.createElement("input");musicVolume.type="range";musicVolume.min="0";musicVolume.max="100";musicVolume.value=String(Math.round(prefs.musicVolume*100));musicVolume.className="volume";musicVolume.setAttribute("aria-label","Volume de la musique");
+    musicVolume.addEventListener("input",()=>{prefs.musicVolume=Number(musicVolume.value)/100;savePrefs();syncMusic()});musicVolumeRow.append(musicVolumeInfo,musicVolume);
+    const soundRow=el("div","setting");
+    const soundInfo=el("div");soundInfo.append(el("strong","","Effets sonores"),el("small","","Bips doux pour les réponses et les changements de zone."));
+    const soundLabel=el("label","switch");soundLabel.setAttribute("aria-label","Activer les effets sonores");
+    const soundInput=document.createElement("input");soundInput.type="checkbox";soundInput.checked=prefs.sound;
+    const soundTrack=el("span");soundLabel.append(soundInput,soundTrack);soundRow.append(soundInfo,soundLabel);
+    soundInput.addEventListener("change",()=>{prefs.sound=soundInput.checked;savePrefs();updateSoundButton();syncUnderwaterAudio(!!(game&&game.correct>0));if(prefs.sound)playTone("correct")});
+    const volumeRow=el("div","setting");
+    const volumeInfo=el("div");volumeInfo.append(el("strong","","Volume"),el("small","","Règle le niveau des effets sonores."));
+    const volume=document.createElement("input");volume.type="range";volume.min="0";volume.max="100";volume.value=String(Math.round(prefs.volume*100));volume.className="volume";volume.setAttribute("aria-label","Volume des effets sonores");
+    volume.addEventListener("input",()=>{prefs.volume=Number(volume.value)/100;savePrefs()});volumeRow.append(volumeInfo,volume);
+    const motionRow=el("div","setting");
+    const motionInfo=el("div");motionInfo.append(el("strong","","Animations réduites"),el("small","","Réduit les mouvements de l'océan et de l'interface."));
+    const motionLabel=el("label","switch");motionLabel.setAttribute("aria-label","Réduire les animations");
+    const motionInput=document.createElement("input");motionInput.type="checkbox";motionInput.checked=prefs.reducedMotion;
+    const motionTrack=el("span");motionLabel.append(motionInput,motionTrack);motionRow.append(motionInfo,motionLabel);
+    motionInput.addEventListener("change",()=>{prefs.reducedMotion=motionInput.checked;app.classList.toggle("reduced-motion",prefs.reducedMotion);savePrefs()});
+    list.append(musicRow,musicVolumeRow,soundRow,volumeRow,motionRow);
+    const row=el("div","button-row");row.append(button("Enregistrer et fermer","",homePanel));
+    setPanel(head,title,list,row);
+  }
+  function updateSoundButton(){
+    const btn=$("#soundBtn"),icon=$("#soundIcon");
+    btn.setAttribute("aria-label",prefs.sound?"Couper les sons":"Activer les sons");
+    icon.innerHTML=prefs.sound
+      ?'<path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+      :'<path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m17 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+  }
+  function updateMusicButton(){
+    const btn=$("#musicBtn"),icon=$("#musicIcon");
+    btn.setAttribute("aria-pressed",String(!!prefs.music));
+    btn.setAttribute("aria-label",prefs.music?"Couper la musique d’ambiance":"Activer la musique d’ambiance");
+    btn.title=prefs.music?"Musique d’ambiance activée":"Musique d’ambiance coupée";
+    icon.innerHTML=prefs.music
+      ?'<path d="M9 18V5l11-2v13M9 18c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+      :'<path d="M9 18V5l11-2v13M9 18c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2Zm11-2c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2ZM4 4l16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  function ensureAudio(){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;
+    if(!audio)audio=new Ctx();
+    if(audio.state==="suspended")audio.resume().catch(()=>{});
+    if(!sfxFilter){sfxFilter=audio.createBiquadFilter();sfxFilter.type="lowpass";sfxFilter.frequency.value=5200;sfxFilter.Q.value=.35;sfxFilter.connect(audio.destination)}
+    if(!waterNoiseGain){
+      const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.16;
+      const source=audio.createBufferSource(),filter=audio.createBiquadFilter();waterNoiseGain=audio.createGain();
+      source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=420;filter.Q.value=.4;waterNoiseGain.gain.value=0;
+      source.connect(filter);filter.connect(waterNoiseGain);waterNoiseGain.connect(audio.destination);source.start();
+    }
+    return audio;
+  }
+  function syncUnderwaterAudio(submerged){
+    if(!audio)return;
+    const now=audio.currentTime,frequency=submerged?1150:5200;
+    if(sfxFilter)sfxFilter.frequency.setTargetAtTime(frequency,now,.55);
+    if(musicFilter)musicFilter.frequency.setTargetAtTime(submerged?1050:2200,now,1.2);
+    if(waterNoiseGain)waterNoiseGain.gain.setTargetAtTime(prefs.sound&&submerged?prefs.volume*.028:0,now,.8);
+  }
+  const MUSIC_CHORDS=[[130.81,164.81,196,246.94,329.63],[110,164.81,196,220,261.63],[87.31,130.81,174.61,220,261.63],[98,146.83,196,220,293.66]];
+  function setMusicChord(){
+    if(!audio||!musicVoices.length)return;
+    const now=audio.currentTime,chord=MUSIC_CHORDS[musicChordIndex%MUSIC_CHORDS.length];
+    musicVoices.forEach((voice,index)=>voice.frequency.setTargetAtTime(chord[index],now,1.8));
+    musicChordIndex=(musicChordIndex+1)%MUSIC_CHORDS.length;
+  }
+  function syncMusic(){
+    if(!prefs.music&&!musicBus)return;
+    const context=ensureAudio();if(!context)return;
+    if(!musicBus){
+      musicFilter=context.createBiquadFilter();musicFilter.type="lowpass";musicFilter.frequency.value=2200;musicFilter.Q.value=.25;
+      musicBus=context.createGain();musicBus.gain.value=0;musicFilter.connect(musicBus);musicBus.connect(context.destination);
+      MUSIC_CHORDS[0].forEach(hz=>{
+        const osc=context.createOscillator(),gain=context.createGain();osc.type="sine";osc.frequency.value=hz;gain.gain.value=.024;osc.connect(gain);gain.connect(musicFilter);osc.start();musicVoices.push(osc);
+      });
+      musicChordIndex=1;musicTimer=setInterval(setMusicChord,11000);
+    }
+    musicBus.gain.setTargetAtTime(prefs.music?prefs.musicVolume*.28:0,context.currentTime,.9);
+    syncUnderwaterAudio(!!(game&&game.correct>0));
+  }
+  function playTone(kind){
+    if(!prefs.sound||prefs.volume<=0)return;
+    try{
+      const context=ensureAudio();if(!context)return;
+      const now=context.currentTime;
+      const notes=kind==="correct"?[523,659,784]:kind==="dive"?[440,349.23,293.66,220]:kind==="wrong"?[220,164]:kind==="zone"?[392,587]:kind==="finish"?[523,659,784,1046]:kind==="start"?[330,494]:[196,147];
+      const spacing=kind==="dive" ? .12 : .085,duration=kind==="dive" ? .36 : .16;
+      notes.forEach((hz,i)=>{
+        const osc=context.createOscillator(),gain=context.createGain(),at=now+i*spacing;
+        osc.type=kind==="wrong"||kind==="dive"?"sine":"triangle";osc.frequency.setValueAtTime(hz,at);
+        gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,prefs.volume*(kind==="dive" ? .035 : .045)),at+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+        osc.connect(gain);gain.connect(sfxFilter);osc.start(at);osc.stop(at+duration+.02);
+      });
+    }catch(_){}
+  }
+  function makeBubbles(){
+    const holder=$("#bubbles");
+    for(let i=0;i<26;i++){
+      const b=el("span","bubble");const size=4+Math.random()*11;
+      b.style.left=(Math.random()*100)+"%";b.style.width=size+"px";b.style.height=size+"px";
+      b.style.setProperty("--dur",(10+Math.random()*17)+"s");b.style.setProperty("--delay",(-Math.random()*25)+"s");
+      b.style.setProperty("--drift",(-36+Math.random()*72)+"px");holder.append(b);
+    }
+  }
+  function animateWater(){
+    const canvas=$("#waterCanvas"),ctx=canvas.getContext("2d");
+    let width=0,height=0,scale=1,last=0;
+    const motes=Array.from({length:54},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.7,v:.08+Math.random()*.3,phase:Math.random()*6.28}));
+    const fish=Array.from({length:13},()=>({x:Math.random(),y:.22+Math.random()*.52,s:.45+Math.random()*.9,v:.012+Math.random()*.025,phase:Math.random()*6.28}));
+    function resize(){
+      width=canvas.clientWidth;height=canvas.clientHeight;scale=Math.min(window.devicePixelRatio||1,1.6);
+      canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);ctx.setTransform(scale,0,0,scale,0,0);
+    }
+    window.addEventListener("resize",resize,{passive:true});resize();
+    function draw(now){
+      requestAnimationFrame(draw);
+      if(now-last<32||(prefs.reducedMotion&&last>0))return;last=now;
+      ctx.clearRect(0,0,width,height);
+      const zone=Number(app.dataset.zone)||0,light=Math.max(.07,1-zone*.15);
+      ctx.save();ctx.globalCompositeOperation="screen";
+      for(let i=0;i<7;i++){
+        const sway=Math.sin(now*.00017+i*1.7)*width*.045;
+        const x=width*(.04+i*.15)+sway,spread=width*(.09+Math.sin(now*.0002+i)*.018);
+        const ray=ctx.createLinearGradient(x,0,x+spread,height*.77);
+        ray.addColorStop(0,"rgba(216,255,250,"+(.095*light)+")");ray.addColorStop(.45,"rgba(151,255,242,"+(.025*light)+")");ray.addColorStop(1,"rgba(91,240,226,0)");
+        ctx.fillStyle=ray;ctx.beginPath();ctx.moveTo(x-width*.012,0);ctx.lineTo(x+width*.025,0);ctx.lineTo(x+spread,height*.78);ctx.lineTo(x+spread*.62,height*.78);ctx.closePath();ctx.fill();
+      }
+      const caustic=Math.max(0,1-zone*.45);
+      if(caustic>.01){
+        for(let row=0;row<8;row++){
+          ctx.beginPath();
+          for(let x=0;x<=width+20;x+=18){
+            const y=height*(.115+row*.019)+Math.sin(x*.019+now*.0011+row*1.4)*3.2+Math.sin(x*.008-now*.0008)*2;
+            if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.strokeStyle="rgba(206,255,247,"+(.11*caustic)+")";ctx.lineWidth=.8;ctx.stroke();
+        }
+      }
+      if(zone<3){
+        fish.forEach((f,i)=>{
+          f.x+=f.v*.00045;if(f.x>1.08)f.x=-.08;
+          const x=f.x*width,y=f.y*height+Math.sin(now*.001+f.phase)*5,size=5*f.s;
+          ctx.save();ctx.translate(x,y);ctx.scale(i%2?-1:1,1);ctx.fillStyle="rgba(178,247,233,"+(.19*light)+")";
+          ctx.beginPath();ctx.ellipse(0,0,size*1.5,size*.55,0,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.moveTo(-size*1.2,0);ctx.lineTo(-size*2.1,-size*.8);ctx.lineTo(-size*2.1,size*.8);ctx.closePath();ctx.fill();ctx.restore();
+        });
+      }
+      motes.forEach((m,i)=>{
+        m.y-=m.v*.00032;if(m.y<-.02){m.y=1.02;m.x=Math.random()}
+        const x=m.x*width+Math.sin(now*.0005+m.phase)*9,y=m.y*height;
+        const tint=zone>3?(i%3?"130,255,228":"205,154,255"):"210,255,246";
+        ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.fillStyle="rgba("+tint+","+(zone>3?.43:.24)+")";ctx.fill();
+        if(zone>2&&i%9===0){ctx.beginPath();ctx.arc(x,y,m.r*3.6,0,Math.PI*2);ctx.fillStyle="rgba("+tint+",.035)";ctx.fill()}
+      });
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  $("#musicBtn").addEventListener("click",()=>{prefs.music=!prefs.music;savePrefs();syncMusic();updateMusicButton()});
+  $("#soundBtn").addEventListener("click",()=>{prefs.sound=!prefs.sound;savePrefs();updateSoundButton();syncUnderwaterAudio(!!(game&&game.correct>0));if(prefs.sound)playTone("correct")});
+  $("#settingsBtn").addEventListener("click",showSettings);
+  $("#brandHome").addEventListener("click",e=>{e.preventDefault();homePanel()});
+  app.classList.toggle("reduced-motion",prefs.reducedMotion);
+  app.dataset.skin=prefs.equippedSkin||"default";
+  updateSoundButton();updateMusicButton();makeBubbles();animateWater();updateHud();homePanel();
+})();
+</script>
+</body>
+</html>
