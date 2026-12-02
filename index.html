@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ff8e68">
-  <meta name="description" content="Yousif Al Gailani — intelligence artificielle, développement logiciel et projets numériques.">
-  <title>Yousif Al Gailani — Portfolio</title>
+  <meta name="description" content="Yousif Al Gailani — développeur graphique, applications et jeux, e-commerce et gestion de projets.">
+  <title>Yousif Al Gailani — Développement graphique, apps & jeux</title>
   <style>
     :root {
       --coral: #ff8e68;
@@ -90,49 +90,39 @@
     .menu-panel a { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); font: 12px var(--mono); text-transform: uppercase; }
     .menu-panel a:last-child { border-bottom: 0; }
     .menu-panel a span { color: var(--muted); }
-    .wordmark { margin: 29px 0 35px; overflow: hidden; white-space: nowrap; font-family: var(--serif); font-size: clamp(66px, 10.5vw, 146px); font-weight: 400; line-height: .87; letter-spacing: -.075em; text-transform: uppercase; }
+    .wordmark { margin: 29px 0 35px; overflow: visible; white-space: normal; font-family: var(--serif); font-size: clamp(54px, 9.1vw, 120px); font-weight: 400; line-height: .95; letter-spacing: -.065em; text-transform: uppercase; text-wrap: balance; }
     .wordmark span { letter-spacing: -.095em; }
     .feature-grid { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.65fr); gap: 24px; }
-    .about-tile, .gallery { position: relative; min-height: clamp(270px, 28vw, 410px); overflow: hidden; border-radius: 12px; }
-    .about-tile { display: flex; flex-direction: column; justify-content: space-between; padding: 17px; background: linear-gradient(155deg, #d2d5d0, #abb5b4 60%, #8a9e9e); }
+    .about-tile, .gallery { position: relative; overflow: hidden; border-radius: 12px; }
+    .about-tile { min-height: clamp(270px, 28vw, 410px); display: flex; flex-direction: column; justify-content: space-between; padding: 17px; background: linear-gradient(155deg, #d2d5d0, #abb5b4 60%, #8a9e9e); }
     .tile-label { position: relative; z-index: 3; font-size: 15px; font-weight: 500; text-transform: uppercase; }
-    .about-art { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 38% 42%, rgb(249 250 242 / 56%), transparent 55%); }
-    .about-art::before { content: ""; position: absolute; width: 75%; aspect-ratio: 1; left: 13%; top: 8%; border: 1px solid rgb(44 62 61 / 29%); border-radius: 50%; box-shadow: 0 0 0 21px rgb(255 255 255 / 9%), 0 0 0 46px rgb(255 255 255 / 8%); }
-    .about-art::after { content: ""; position: absolute; width: 68%; aspect-ratio: 1; right: -24%; bottom: -42%; border: 1px solid rgb(44 62 61 / 27%); border-radius: 50%; }
-    .monogram-art { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; color: #3a5554; font-family: var(--serif); font-size: clamp(110px, 17vw, 190px); line-height: 1; letter-spacing: -.13em; transform: rotate(-8deg); }
-    .monogram-art::after { content: ""; position: absolute; width: 43%; aspect-ratio: 1; border: 1px solid rgb(44 62 61 / 28%); border-radius: 50%; }
+    .about-art { position: absolute; inset: 0; overflow: hidden; background: #abb5b4; }
+    .portrait-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 44%; }
+    .about-art::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgb(15 22 22 / 2%) 42%, rgb(15 22 22 / 49%) 100%); }
+    .about-art::after { content: ""; position: absolute; z-index: 2; width: 65%; aspect-ratio: 1; right: -33%; bottom: -34%; border: 1px solid rgb(255 255 255 / 44%); border-radius: 50%; }
     .about-caption { position: relative; z-index: 4; display: flex; align-items: end; justify-content: space-between; gap: 12px; color: white; text-shadow: 0 1px 7px rgb(0 0 0 / 25%); }
     .about-caption strong { font-family: var(--serif); font-size: clamp(24px, 2.7vw, 34px); font-weight: 400; }
     .about-caption span { max-width: 115px; font-size: 10px; line-height: 1.45; text-align: right; }
-    .gallery { background: var(--teal); }
-    .slide { position: absolute; inset: 0; display: grid; grid-template-columns: .83fr 1.17fr; align-items: center; padding: 18px 24px 28px; background: linear-gradient(105deg, #78bfc3, #91d1d1); }
+    .gallery { min-height: clamp(390px, 36vw, 470px); background: var(--teal); transition: min-height .3s ease; }
+    .gallery.portrait-active { min-height: 530px; }
+    .slide { position: absolute; inset: 0; display: block; padding: 0; background: #102a36; }
     .slide[hidden] { display: none; }
-    .slide[data-theme="game"] { background: linear-gradient(105deg, #efaa8c, #ffd2ad); }
-    .slide[data-theme="market"] { background: linear-gradient(105deg, #a5bde8, #d4dffc); }
-    .slide-copy { position: relative; z-index: 2; align-self: start; padding-top: 2px; }
+    .slide[data-theme="game"] { background: #102a36; }
+    .slide[data-theme="market"] { background: #241e2a; }
+    .slide::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(8 18 27 / 88%) 0%, rgb(8 18 27 / 69%) 34%, rgb(8 18 27 / 28%) 58%, transparent 82%); }
+    .slide-copy { position: absolute; z-index: 2; top: 50%; left: clamp(20px, 3vw, 38px); width: min(42%, 340px); transform: translateY(-50%); }
     .slide-copy .tile-label { display: block; }
-    .slide-index { display: block; margin-top: 15px; color: rgb(23 22 21 / 62%); font: 10px var(--mono); text-transform: uppercase; }
-    .slide-copy h2 { max-width: 230px; margin: 17px 0 8px; font-family: var(--serif); font-size: clamp(29px, 4vw, 49px); font-weight: 400; line-height: .97; letter-spacing: -.045em; }
-    .slide-copy p { max-width: 230px; margin: 0; color: rgb(23 22 21 / 76%); font-size: 11px; line-height: 1.6; }
-    .slide-link { display: inline-flex; gap: 8px; align-items: center; margin-top: 18px; font-size: 10px; text-transform: uppercase; }
+    .slide-copy .tile-label { color: rgb(255 255 255 / 84%); }
+    .slide-index { display: block; margin-top: 15px; color: rgb(255 255 255 / 70%); font: 10px var(--mono); text-transform: uppercase; }
+    .slide-copy h2 { max-width: 290px; margin: 17px 0 8px; color: white; font-family: var(--serif); font-size: clamp(32px, 4.2vw, 54px); font-weight: 400; line-height: .97; letter-spacing: -.045em; }
+    .slide-copy p { max-width: 290px; margin: 0; color: rgb(255 255 255 / 84%); font-size: 11px; line-height: 1.6; }
+    .slide-link { display: inline-flex; gap: 8px; align-items: center; margin-top: 18px; color: white; font-size: 10px; text-transform: uppercase; }
     .slide-link:hover { gap: 13px; }
-    .art-stage { position: relative; width: 100%; height: 100%; min-height: 220px; display: grid; place-items: center; perspective: 700px; }
-    .sport-board { width: 83%; padding: 15px 16px; border: 1px solid rgb(28 69 70 / 17%); border-radius: 8px; background: rgb(247 249 244 / 78%); box-shadow: 0 17px 30px rgb(38 89 91 / 15%); transform: rotateY(-8deg) rotateZ(2deg); }
-    .board-top { display: flex; justify-content: space-between; color: #486668; font: 8px var(--mono); text-transform: uppercase; }
-    .board-metric { margin-top: 18px; font-family: var(--serif); font-size: 30px; line-height: 1; }
-    .board-metric small { margin-left: 5px; color: #658f89; font: 9px var(--mono); }
-    .chart-bars { height: 93px; display: flex; align-items: end; gap: 9px; margin-top: 12px; padding: 0 5px; border-bottom: 1px solid #c7d7d2; }
-    .chart-bars i { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(#68a9a2, #a9d8c9); }
-    .chart-bars i:nth-child(1) { height: 35%; }.chart-bars i:nth-child(2) { height: 54%; }.chart-bars i:nth-child(3) { height: 46%; }.chart-bars i:nth-child(4) { height: 67%; }.chart-bars i:nth-child(5) { height: 62%; }.chart-bars i:nth-child(6) { height: 88%; }.chart-bars i:nth-child(7) { height: 97%; }
-    .phone { position: relative; width: 124px; height: 226px; border: 6px solid #292724; border-radius: 22px; background: #272a28; box-shadow: 14px 15px 0 rgb(88 64 49 / 14%), 0 23px 30px rgb(63 45 34 / 20%); transform: rotate(7deg); }
-    .phone::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 6px; border-radius: 5px; background: #161715; transform: translateX(-50%); }
-    .game-screen { position: absolute; inset: 20px 6px 9px; overflow: hidden; border-radius: 11px; background: linear-gradient(#b1dbb9, #6ea2a7 58%, #52678d); }
-    .game-screen::before { content: ""; position: absolute; inset: 50% -20% -30%; border-radius: 50% 50% 0 0; background: #e8d77f; transform: rotate(-14deg); }
-    .game-screen::after { content: ""; position: absolute; left: 35%; top: 35%; width: 34px; height: 34px; border: 7px solid #fff4d8; border-radius: 50%; box-shadow: 0 7px 12px rgb(36 41 45 / 23%); }
-    .market-sheet { width: 88%; padding: 14px; border: 1px solid rgb(55 66 101 / 17%); border-radius: 9px; background: #f8f8fb; box-shadow: 0 19px 30px rgb(55 70 115 / 20%); transform: rotate(-5deg); }
-    .market-title { margin-bottom: 12px; font: 9px var(--mono); text-transform: uppercase; }
-    .market-row { display: grid; grid-template-columns: 1fr 48px 45px; gap: 7px; padding: 8px 2px; border-top: 1px solid #e1e3eb; color: #53607e; font: 8px var(--mono); }
-    .market-row:first-of-type { color: #9299ac; font-size: 7px; }
+    .art-stage { position: absolute; z-index: 0; inset: 0; width: auto; height: auto; min-height: 0; overflow: hidden; border-radius: 0; background: #0a2634; }
+    .project-visual { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; border-radius: 0; object-fit: cover; object-position: center; }
+    .slide[data-theme="sport"] .art-stage { background: #141622; }
+    .slide[data-theme="sport"] .art-stage::before { content: ""; position: absolute; inset: -12px; background: url("assets/aurafit.png") center 34% / cover no-repeat; filter: blur(12px) brightness(.46); transform: scale(1.06); }
+    .slide[data-theme="sport"] .project-visual.portrait-visual { top: 14px; right: clamp(18px, 4vw, 48px); bottom: 14px; left: auto; width: auto; height: calc(100% - 28px); max-width: 54%; border-radius: 12px; object-fit: contain; box-shadow: 0 12px 34px rgb(0 0 0 / 30%); }
     .gallery-controls { position: absolute; z-index: 5; right: 18px; bottom: 14px; left: 18px; display: flex; align-items: center; justify-content: space-between; }
     .dots { display: flex; align-items: center; gap: 8px; }
     .dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 55%); cursor: pointer; transition: transform .2s, background .2s; }
@@ -170,10 +160,17 @@
     .round-stamp { display: grid; width: 92px; height: 92px; place-items: center; border: 1px solid #aaa79f; border-radius: 50%; color: #5b807d; font: 9px/1.5 var(--mono); text-align: center; text-transform: uppercase; transform: rotate(-11deg); }
     .about-copy h2 { max-width: 800px; margin: 0 0 18px; font-family: var(--serif); font-size: clamp(36px, 6vw, 73px); font-weight: 400; line-height: .99; letter-spacing: -.05em; }
     .about-copy p { max-width: 640px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .capability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .capability { min-height: 190px; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: #efeee9; }
+    .capability > span { color: #638984; font: 9px var(--mono); text-transform: uppercase; }
+    .capability h3 { margin: 19px 0 9px; font-family: var(--serif); font-size: 27px; font-weight: 400; line-height: 1; }
+    .capability p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
     .skill-row { display: grid; grid-template-columns: .75fr 1.65fr; gap: 24px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
     .skill-row > span { font: 10px var(--mono); text-transform: uppercase; }
     .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .skill-chips span { padding: 8px 10px; border: 1px solid var(--line); border-radius: 50px; font-size: 10px; }
+    .source-pill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid #d5d2cb; border-radius: 99px; background: #f7f6f2; color: #4c625e; font-size: 9px; font-weight: 600; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+    .source-pill:hover { border-color: #618b84; background: #dce8df; color: #253b37; transform: translateY(-2px); }
     .education { display: grid; grid-template-columns: .75fr 1.65fr; gap: 24px; }
     .education-list { border-top: 1px solid var(--line); }
     .education-item { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
@@ -183,8 +180,48 @@
     .contact-card { display: grid; grid-template-columns: 1.2fr .8fr; align-items: end; gap: 22px; padding: clamp(23px, 4vw, 48px); border-radius: 12px; background: #242422; color: white; }
     .contact-card .section-heading { margin: 0 0 17px; color: #d7ed7f; }
     .contact-card h2 { max-width: 670px; margin: 0; font-family: var(--serif); font-size: clamp(40px, 7vw, 85px); font-weight: 400; line-height: .91; letter-spacing: -.06em; }
-    .contact-card p { max-width: 330px; justify-self: end; margin: 0; color: #d3d1ca; font-size: 12px; line-height: 1.8; }
-    .contact-card p b { display: block; margin-top: 16px; color: #d7ed7f; font: 9px var(--mono); font-weight: 400; text-transform: uppercase; }
+    .contact-copy { max-width: 360px; justify-self: end; color: #d3d1ca; }
+    .contact-copy p { margin: 0 0 17px; font-size: 12px; line-height: 1.8; }
+    .contact-detail { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid rgb(255 255 255 / 24%); font-size: 11px; }
+    .contact-detail span { flex: 0 0 auto; color: #d7ed7f; font: 9px var(--mono); text-transform: uppercase; }
+    .contact-detail strong { overflow-wrap: anywhere; font-weight: 500; }
+    .contact-detail:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .showcase { overflow: hidden; border: 1px solid #dfddd7; border-radius: 11px; background: #efeee9; }
+    .showcase.deepdive { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr .7fr; align-items: stretch; }
+    .embed-window { overflow: hidden; border-radius: 8px; background: #dadbd5; }
+    .showcase > .embed-window { margin: 13px 13px 0; }
+    .deepdive > .embed-window { margin: 13px; }
+    .embed-toolbar { display: flex; min-height: 31px; align-items: center; gap: 5px; padding: 0 10px; background: #deddd7; }
+    .embed-toolbar i { width: 6px; height: 6px; border-radius: 50%; background: #a7a49d; }
+    .embed-address { min-width: 0; margin-left: 6px; overflow: hidden; color: #77746e; font: 8px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+    .embed-window iframe { display: block; width: 100%; height: 300px; border: 0; background: #f9f8f4; }
+    .embed-window iframe[hidden] { display: none; }
+    .deepdive .embed-window iframe { height: 390px; }
+    .embed-placeholder { min-height: 300px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 22px; background: linear-gradient(140deg, #e4e6df, #d6ddd6); }
+    .embed-placeholder[hidden] { display: none; }
+    .deepdive .embed-placeholder { min-height: 390px; }
+    .embed-placeholder strong { font-family: var(--serif); font-size: 29px; font-weight: 400; }
+    .embed-placeholder p { max-width: 430px; margin: 0; color: #5e625c; font-size: 10px; line-height: 1.65; }
+    .embed-placeholder .source-pill { background: rgb(255 255 255 / 54%); }
+    .load-preview, .preview-settings { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2e312c; border-radius: 50px; padding: 10px 13px; background: #252723; color: white; font-size: 10px; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; }
+    .load-preview:hover, .preview-settings:hover { background: #41483d; transform: translateY(-2px); }
+    .preview-settings { margin-top: 15px; border-color: #9c9991; background: transparent; color: #56544f; }
+    .preview-settings:hover { border-color: #56544f; background: #e8e6e0; color: var(--ink); }
+    .showcase-info { padding: 20px; }
+    .deepdive .showcase-info { display: flex; flex-direction: column; justify-content: center; padding: 30px; }
+    .showcase-info .card-label { margin-top: 0; }
+    .showcase-info h3 { margin: 9px 0 9px; font-family: var(--serif); font-size: clamp(27px, 3.2vw, 40px); font-weight: 400; line-height: 1; letter-spacing: -.04em; }
+    .showcase-info p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .showcase-link { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 16px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+    .showcase-link:hover { gap: 13px; }
+    .embed-note { margin-top: 8px !important; color: #85827b !important; font-size: 9px !important; }
+    .cursor-reactive { position: relative; overflow: hidden; isolation: isolate; }
+    .cursor-reactive::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(105px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 255 255 / 28%), transparent 72%); transition: opacity .18s ease; }
+    .cursor-reactive:hover::after { opacity: 1; }
+    .scroll-reveal { opacity: 1; transform: none; }
+    .js .scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1); }
+    .js .scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
     .site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 22px 2px 0; color: var(--muted); font-size: 9px; text-transform: uppercase; }
     .site-footer strong { color: var(--ink); font-weight: 500; }
     @media (max-width: 850px) {
@@ -192,14 +229,20 @@
       .feature-grid, .intro-row, .about-section, .education, .skill-row { grid-template-columns: 1fr; }
       .feature-grid { gap: 15px; }
       .about-tile { min-height: 320px; }
-      .gallery { min-height: 360px; }
+      .gallery { min-height: 400px; }
+      .gallery.portrait-active { min-height: 570px; }
       .intro-label { margin-bottom: -12px; }
       .about-aside { flex-direction: row; align-items: center; margin-bottom: 18px; }
       .round-stamp { width: 72px; height: 72px; }
       .project-list { grid-template-columns: 1fr 1fr; }
       .project-card:last-child { grid-column: 1 / -1; }
+      .capability-grid { grid-template-columns: 1fr; }
+      .showcase.deepdive { grid-template-columns: 1fr; }
+      .deepdive .embed-window iframe { height: 350px; }
+      .deepdive .embed-placeholder { min-height: 350px; }
+      .deepdive .showcase-info { padding: 20px; }
       .contact-card { grid-template-columns: 1fr; }
-      .contact-card p { justify-self: start; }
+      .contact-copy { justify-self: start; }
     }
     @media (max-width: 560px) {
       .ambient.one { left: -60px; }.ambient.four { right: -160px; }
@@ -207,19 +250,19 @@
       .site-head { min-height: 25px; }.top-links { gap: 17px; }.top-links a, .menu-toggle { font-size: 10px; }
       .menu-toggle { width: 42px; }.menu-toggle span { width: 35px; }
       .menu-panel { top: 35px; }
-      .wordmark { margin: 26px 0 24px; font-size: clamp(44px, 12.4vw, 70px); letter-spacing: -.08em; }
-      .wordmark span { letter-spacing: -.1em; }
+      .wordmark { margin: 26px 0 24px; font-size: clamp(43px, 12.2vw, 68px); line-height: .91; letter-spacing: -.075em; }
+      .wordmark span { display: block; letter-spacing: -.09em; }
       .feature-grid { gap: 12px; }
       .about-tile { min-height: 285px; }
-      .gallery { min-height: 420px; }
-      .slide { grid-template-columns: 1fr; align-content: start; padding: 17px 17px 45px; }
+      .gallery { min-height: 440px; }
+      .gallery.portrait-active { min-height: 610px; }
+      .gallery-controls { right: 15px; bottom: 13px; left: 15px; }
+      .slide-copy { top: 17px; left: 17px; width: min(76%, 340px); padding: 16px 17px; border-radius: 10px; background: rgb(8 18 27 / 62%); backdrop-filter: blur(8px); transform: none; }
       .slide-copy h2 { max-width: 95%; margin: 9px 0 6px; font-size: 36px; }
       .slide-copy p { max-width: 95%; }
       .slide-link { margin-top: 11px; }
-      .art-stage { min-height: 205px; }
-      .sport-board { width: 80%; }.chart-bars { height: 70px; }
-      .phone { width: 102px; height: 180px; }
-      .market-sheet { width: 84%; }
+      .slide[data-theme="sport"] .slide-copy { width: min(58%, 260px); }
+      .slide[data-theme="sport"] .project-visual.portrait-visual { top: 12px; right: 10px; bottom: 12px; height: calc(100% - 24px); max-width: 58%; }
       .intro-row { gap: 17px; margin-top: 34px; }
       .intro-text { font-size: 29px; }
       .divider { margin: 37px 0; }
@@ -227,6 +270,15 @@
       .section-heading h2 { font-size: 48px; }
       .project-list { grid-template-columns: 1fr; }
       .project-card:last-child { grid-column: auto; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .showcase.deepdive { grid-column: auto; }
+      .showcase > .embed-window, .deepdive > .embed-window { margin: 9px 9px 0; }
+      .embed-window iframe, .deepdive .embed-window iframe { height: 280px; }
+      .deepdive .embed-window iframe { height: 330px; }
+      .deepdive .embed-placeholder { min-height: 330px; }
+      .embed-placeholder { min-height: 280px; padding: 16px; }
+      .embed-placeholder strong { font-size: 25px; }
+      .showcase-info { padding: 16px; }
       .project-card { min-height: 280px; }
       .about-copy h2 { font-size: 48px; }
       .skill-row { gap: 14px; }
@@ -234,7 +286,7 @@
       .contact-card h2 { font-size: 54px; }
       .site-footer { flex-direction: column; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .js .scroll-reveal { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
@@ -253,57 +305,78 @@
     <section class="feature-grid" aria-label="Présentation et projet à la une">
       <a class="about-tile" href="#apropos">
         <span class="tile-label">À propos</span>
-        <div class="about-art" aria-hidden="true"><div class="monogram-art">YA</div></div>
-        <span class="about-caption"><strong>Yousif<br>Al Gailani</strong><span>Ingénierie logicielle<br>IA & machine learning</span></span>
+        <div class="about-art"><img class="portrait-image" src="yousif-portrait.jpg" alt="Portrait de Yousif Al Gailani" width="900" height="1074" fetchpriority="high"></div>
+        <span class="about-caption"><strong>Yousif<br>Al Gailani</strong><span>Développement graphique<br>Apps · jeux · e-commerce</span></span>
       </a>
       <div class="gallery" id="projets" aria-label="Galerie de projets">
-        <article class="slide" data-slide="0" data-theme="sport" aria-roledescription="diapositive" aria-label="1 sur 3 : Suivi sportif">
-          <div class="slide-copy"><span class="tile-label">Projet sélectionné</span><span class="slide-index">01 — Python / Data</span><h2>Suivi sportif</h2><p>Un outil pour lire ses entraînements et rendre la progression visible.</p><a class="slide-link" href="#projets-selection">Explorer le projet <span>↗</span></a></div>
-          <div class="art-stage" aria-hidden="true"><div class="sport-board"><div class="board-top"><span>ACTIVITÉ · SEMAINE</span><span>+ PROGRESSION</span></div><div class="board-metric">Volume<small>suivi</small></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <article class="slide" data-slide="0" data-theme="game" aria-roledescription="diapositive" aria-label="1 sur 3 : Deep Dive">
+          <div class="slide-copy"><span class="tile-label">Projet sélectionné</span><span class="slide-index">01 — Jeu mobile / Unity</span><h2>Deep Dive</h2><p>Un prototype de jeu mobile, jouable directement dans le portfolio.</p><a class="slide-link" href="#projets-selection">Jouer à l’aperçu <span>↗</span></a></div>
+          <div class="art-stage"><img class="project-visual" src="assets/deep-dive.png" alt="Capture du prototype Deep Dive en jeu" width="1535" height="695" fetchpriority="high"></div>
         </article>
-        <article class="slide" data-slide="1" data-theme="game" aria-roledescription="diapositive" aria-label="2 sur 3 : Jeu mobile Unity" hidden>
-          <div class="slide-copy"><span class="tile-label">Projet sélectionné</span><span class="slide-index">02 — C# / Unity</span><h2>Jeu mobile</h2><p>Une mécanique interactive pensée pour les gestes et l’écran tactile.</p><a class="slide-link" href="#projets-selection">Explorer le projet <span>↗</span></a></div>
-          <div class="art-stage" aria-hidden="true"><div class="phone"><div class="game-screen"></div></div></div>
+        <article class="slide" data-slide="1" data-theme="sport" aria-roledescription="diapositive" aria-label="2 sur 3 : AuraFit" hidden>
+          <div class="slide-copy"><span class="tile-label">Projet sélectionné</span><span class="slide-index">02 — App / Fitness</span><h2>AuraFit</h2><p>Une application conçue pour suivre le travail musculaire et les entraînements.</p><a class="slide-link" href="#projets-selection">Voir l’aperçu <span>↗</span></a></div>
+          <div class="art-stage"><img class="project-visual portrait-visual" src="assets/aurafit.png" alt="Capture d’écran verticale de l’application AuraFit et de son suivi d’entraînement" width="1179" height="2556" loading="lazy"></div>
         </article>
-        <article class="slide" data-slide="2" data-theme="market" aria-roledescription="diapositive" aria-label="3 sur 3 : Analyse e-commerce" hidden>
-          <div class="slide-copy"><span class="tile-label">Projet sélectionné</span><span class="slide-index">03 — Analyse / E-commerce</span><h2>Étude de marché</h2><p>Explorer les données et repérer des opportunités sur les marketplaces.</p><a class="slide-link" href="#projets-selection">Explorer le projet <span>↗</span></a></div>
-          <div class="art-stage" aria-hidden="true"><div class="market-sheet"><div class="market-title">Analyse des opportunités</div><div class="market-row"><span>PRODUIT</span><span>DEMANDE</span><span>MARCHÉ</span></div><div class="market-row"><span>Objet A</span><span>Élevée</span><span>Amazon</span></div><div class="market-row"><span>Objet B</span><span>Stable</span><span>Cdiscount</span></div><div class="market-row"><span>Objet C</span><span>À étudier</span><span>France</span></div></div></div>
+        <article class="slide" data-slide="2" data-theme="market" aria-roledescription="diapositive" aria-label="3 sur 3 : Egg Simulator" hidden>
+          <div class="slide-copy"><span class="tile-label">Projet d’équipe</span><span class="slide-index">03 — Roblox / Jeu</span><h2>Egg Simulator</h2><p>Un projet de jeu Roblox développé en équipe.</p><a class="slide-link" href="#projets-selection">Voir le projet <span>↗</span></a></div>
+          <div class="art-stage"><img class="project-visual" src="assets/egg-simulator.png" alt="Capture d’écran du jeu Roblox Egg Simulator" width="1920" height="1080" loading="lazy"></div>
         </article>
         <div class="gallery-controls"><div class="dots" role="group" aria-label="Choisir un projet"><button class="dot" type="button" aria-label="Afficher le projet 1" aria-current="true" data-dot="0"></button><button class="dot" type="button" aria-label="Afficher le projet 2" aria-current="false" data-dot="1"></button><button class="dot" type="button" aria-label="Afficher le projet 3" aria-current="false" data-dot="2"></button></div><div class="gallery-arrows"><button type="button" id="previousSlide" aria-label="Projet précédent">←</button><button type="button" id="nextSlide" aria-label="Projet suivant">→</button></div></div>
       </div>
     </section>
 
-    <section class="intro-row" aria-label="Présentation"><span class="intro-label">Ingénieur IA & développeur logiciel</span><p class="intro-text">J’aime faire le lien entre <em>les idées, la technologie et les usages</em> — pour construire des expériences numériques claires, utiles et bien pensées.</p></section>
+    <section class="intro-row scroll-reveal" aria-label="Présentation"><span class="intro-label">Développeur graphique · Apps · Jeux</span><p class="intro-text">Je relie <em>le visuel, le code et l’activité</em> : je peux concevoir des interfaces, développer des applications et des jeux, puis aider à faire grandir un projet e-commerce.</p></section>
 
     <div class="divider"></div>
 
     <section id="projets-selection">
-      <div class="section-heading"><h2>Projets choisis</h2><span>Un aperçu de mon terrain de jeu ↘</span></div>
-      <div class="project-list">
-        <article class="project-card"><div class="project-thumb sport" aria-hidden="true"><div class="thumb-device"><div class="thumb-line"><span>ACTIVITÉ</span><span>SEMAINE</span></div><div class="thumb-bars"><i></i><i></i><i></i><i></i><i></i></div></div></div><span class="card-label">Python · Analyse</span><h3>Suivi sportif</h3><p>Suivre charge, volume et progression pour mieux comprendre l’évolution des entraînements.</p><div class="tags"><span>PYTHON</span><span>DATA</span><span>SPORT</span></div></article>
-        <article class="project-card"><div class="project-thumb game" aria-hidden="true"><div class="thumb-phone"></div></div><span class="card-label">C# · Unity</span><h3>Prototype mobile</h3><p>Créer des mécaniques de jeu interactives et des commandes tactiles dans Unity.</p><div class="tags"><span>C#</span><span>UNITY</span><span>GAME DEV</span></div></article>
-        <article class="project-card"><div class="project-thumb market" aria-hidden="true"><div class="thumb-table"><i></i><i></i><i></i><i></i></div></div><span class="card-label">Data · Marketplace</span><h3>Analyse e-commerce</h3><p>Étudier la demande et les opportunités produits à partir de données de marché.</p><div class="tags"><span>JUNGLE SCOUT</span><span>AMAZON</span><span>CDISCOUNT</span></div></article>
+      <div class="section-heading"><h2>Projets choisis</h2><span>Expériences & projets personnels ↘</span></div>
+      <div class="showcase-grid">
+        <article class="showcase deepdive scroll-reveal">
+          <div class="embed-window"><div class="embed-toolbar" aria-hidden="true"><i></i><i></i><i></i><span class="embed-address">ysss77.github.io/deepdive.github.io</span></div><div class="embed-placeholder"><strong>Deep Dive — aperçu jouable</strong><p>En chargeant ce jeu externe, GitHub Pages peut recevoir des informations techniques et appliquer ses propres traceurs.</p><a class="source-pill" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Vie privée de GitHub ↗</a><button class="load-preview" type="button">Charger l’aperçu</button></div><iframe data-src="https://ysss77.github.io/deepdive.github.io/" title="Aperçu jouable du jeu mobile Deep Dive" hidden allow="fullscreen; gamepad; autoplay; pointer-lock; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+          <div class="showcase-info"><span class="card-label">Projet personnel · Jeu mobile</span><h3>Deep Dive</h3><p>Prototype de jeu mobile développé avec Unity. Lance l’aperçu ici ; tu peux aussi ouvrir le jeu sur sa page dédiée.</p><a class="showcase-link cursor-reactive" href="https://ysss77.github.io/deepdive.github.io/" target="_blank" rel="noopener noreferrer">Jouer à Deep Dive <span>↗</span></a><a class="source-pill" href="https://unity.com/developer-tools" target="_blank" rel="noopener noreferrer">Référence Unity ↗</a><p class="embed-note">Si l’aperçu intégré ne s’affiche pas, ouvre le jeu avec le bouton.</p></div>
+        </article>
+        <article class="showcase scroll-reveal">
+          <div class="embed-window"><div class="embed-toolbar" aria-hidden="true"><i></i><i></i><i></i><span class="embed-address">fitcoach-pro-85.preview.emergentagent.com</span></div><div class="embed-placeholder"><strong>AuraFit — aperçu de l’app</strong><p>En chargeant cette application externe, son hébergeur peut recevoir des informations techniques et appliquer ses propres traceurs.</p><a class="source-pill" href="https://app.emergentagent.com/privacy-policy" target="_blank" rel="noopener noreferrer">Vie privée d’Emergent ↗</a><button class="load-preview" type="button">Charger l’aperçu</button></div><iframe data-src="https://fitcoach-pro-85--0lj20cmi.preview.emergentagent.com/" title="Aperçu de l’application AuraFit" hidden allow="fullscreen; autoplay" referrerpolicy="no-referrer"></iframe></div>
+          <div class="showcase-info"><span class="card-label">Application · Fitness</span><h3>AuraFit</h3><p>Application de suivi musculaire pensée pour structurer et suivre ses entraînements.</p><a class="showcase-link cursor-reactive" href="https://fitcoach-pro-85--0lj20cmi.preview.emergentagent.com/" target="_blank" rel="noopener noreferrer">Ouvrir AuraFit <span>↗</span></a><p class="embed-note">L’aperçu se charge au-dessus ; utilise le lien si le site bloque l’intégration.</p></div>
+        </article>
+        <article class="showcase scroll-reveal">
+          <div class="embed-window"><div class="embed-toolbar" aria-hidden="true"><i></i><i></i><i></i><span class="embed-address">ysss77.github.io/eggsimulator.github.io</span></div><div class="embed-placeholder"><strong>Egg Simulator — aperçu</strong><p>En chargeant ce projet hébergé par GitHub Pages, GitHub peut recevoir des informations techniques et appliquer ses propres traceurs.</p><a class="source-pill" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Vie privée de GitHub ↗</a><button class="load-preview" type="button">Charger l’aperçu</button></div><iframe data-src="https://ysss77.github.io/eggsimulator.github.io/" title="Aperçu du projet d’équipe Roblox Egg Simulator" hidden allow="fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+          <div class="showcase-info"><span class="card-label">Projet d’équipe · Roblox</span><h3>Egg Simulator</h3><p>Un projet de jeu Roblox réalisé en équipe, qui met en pratique la création et la collaboration autour d’une expérience interactive.</p><a class="showcase-link cursor-reactive" href="https://ysss77.github.io/eggsimulator.github.io/" target="_blank" rel="noopener noreferrer">Découvrir le projet <span>↗</span></a><a class="source-pill" href="https://create.roblox.com/docs/experiences" target="_blank" rel="noopener noreferrer">Référence Roblox ↗</a><p class="embed-note">L’aperçu intégré dépend des réglages du site hébergé.</p></div>
+        </article>
+      </div>
+      <button class="preview-settings cursor-reactive" type="button" id="disablePreviews">Désactiver les aperçus externes</button>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="about-section scroll-reveal" id="apropos">
+      <div class="about-aside"><span class="intro-label">À propos</span><span class="round-stamp">Curieux<br>par nature<br>↗</span></div>
+      <div class="about-copy"><h2>Un profil polyvalent, du premier visuel à l’activité en ligne.</h2><p>Comme développeur graphique, je relie la création visuelle à la réalisation technique. Je développe des interfaces, des applications et des jeux, et je peux aussi contribuer au pilotage d’une activité e-commerce : analyse de marché, recherche de produits et gestion sur des marketplaces.</p><div class="skill-row"><span>Références des outils & plateformes</span><div class="skill-chips"><a class="source-pill" href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python ↗</a><a class="source-pill" href="https://isocpp.org/" target="_blank" rel="noopener noreferrer">C++ ↗</a><a class="source-pill" href="https://learn.microsoft.com/fr-fr/dotnet/csharp/" target="_blank" rel="noopener noreferrer">C# ↗</a><a class="source-pill" href="https://unity.com/developer-tools" target="_blank" rel="noopener noreferrer">Unity ↗</a><a class="source-pill" href="https://create.roblox.com/docs/experiences" target="_blank" rel="noopener noreferrer">Roblox ↗</a><a class="source-pill" href="https://www.junglescout.com/" target="_blank" rel="noopener noreferrer">Jungle Scout ↗</a><a class="source-pill" href="https://sell.amazon.fr/" target="_blank" rel="noopener noreferrer">Amazon Seller ↗</a><a class="source-pill" href="https://marketplace.cdiscount.com/" target="_blank" rel="noopener noreferrer">Cdiscount Marketplace ↗</a></div></div></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="scroll-reveal" aria-label="Ce que je peux prendre en charge">
+      <div class="section-heading"><h2>Du concret, à chaque étape.</h2><span>Un profil utile pour faire avancer le projet ↘</span></div>
+      <div class="capability-grid">
+        <article class="capability scroll-reveal"><span>01 · Visuel & interface</span><h3>Donner une forme claire aux idées.</h3><p>Développement graphique, création d’interfaces et mise en valeur d’un produit sur le web ou dans une application.</p></article>
+        <article class="capability scroll-reveal"><span>02 · Produit numérique</span><h3>Concevoir, puis développer.</h3><p>Applications et jeux : du prototype aux fonctionnalités interactives, avec une attention portée à l’expérience d’utilisation.</p></article>
+        <article class="capability scroll-reveal"><span>03 · Activité & e-commerce</span><h3>Faire tourner le projet.</h3><p>Recherche de produits, analyse de marché et gestion de boutique sur les marketplaces. Je peux prendre en charge une activité e-commerce et contribuer à la gestion d’une entreprise.</p></article>
       </div>
     </section>
 
     <div class="divider"></div>
 
-    <section class="about-section" id="apropos">
-      <div class="about-aside"><span class="intro-label">À propos</span><span class="round-stamp">Curieux<br>par nature<br>↗</span></div>
-      <div class="about-copy"><h2>Comprendre le problème, puis lui donner forme.</h2><p>Mon parcours se situe au croisement de l’informatique, de l’intelligence artificielle et de la création interactive. De Python à C++ ou Unity, j’aime choisir les bons outils pour transformer une idée en quelque chose de concret.</p><div class="skill-row"><span>Domaines & outils</span><div class="skill-chips"><span>Python</span><span>Machine learning</span><span>C / C++</span><span>C#</span><span>Unity</span><span>Data & e-commerce</span></div></div></div>
-    </section>
-
-    <div class="divider"></div>
-
-    <section class="education" id="parcours">
+    <section class="education scroll-reveal" id="parcours">
       <div class="section-heading" style="display:block"><span>Parcours</span><h2 style="margin-top:13px">La formation<br>comme fondation.</h2></div>
-      <div class="education-list"><article class="education-item"><span>Master · Informatique</span><div><h3>Machine Learning & intelligence artificielle</h3><p>Université de Lille · Apprentissage automatique, IA et informatique.</p></div></article><article class="education-item"><span>Licence · Informatique</span><div><h3>Fondamentaux de l’informatique</h3><p>Université d’Artois · Algorithmique, programmation et bases du développement logiciel.</p></div></article><article class="education-item"><span>En dehors du code</span><div><h3>Sport, jeux et nouvelles idées</h3><p>Des intérêts qui nourrissent ma curiosité et me donnent envie de créer.</p></div></article></div>
+      <div class="education-list"><article class="education-item"><span>Master · Informatique</span><div><h3>Machine Learning & intelligence artificielle</h3><p>Université de Lille · Apprentissage automatique, IA et informatique.</p><a class="source-pill" href="https://www.univ-lille.fr/" target="_blank" rel="noopener noreferrer">Site officiel ↗</a></div></article><article class="education-item"><span>Licence · Informatique</span><div><h3>Fondamentaux de l’informatique</h3><p>Université d’Artois · Algorithmique, programmation et bases du développement logiciel.</p><a class="source-pill" href="https://www.univ-artois.fr/" target="_blank" rel="noopener noreferrer">Site officiel ↗</a></div></article><article class="education-item"><span>En dehors du code</span><div><h3>Sport, jeux et nouvelles idées</h3><p>Des intérêts qui nourrissent ma curiosité et me donnent envie de créer.</p></div></article></div>
     </section>
 
     <div class="divider"></div>
 
-    <section class="contact-card" id="contact"><div><div class="section-heading"><span>Contact</span></div><h2>Une idée à faire avancer ?</h2></div><p>Je suis ouvert aux nouvelles opportunités et aux projets qui mêlent réflexion, technologie et impact concret.<b>Ajoutez ici un canal de contact public avant publication.</b></p></section>
-    <footer class="site-footer"><span><strong>Yousif Al Gailani</strong> · Portfolio</span><span>Conçu avec curiosité, pensé pour durer.</span><a href="#accueil">Retour en haut ↑</a></footer>
+    <section class="contact-card scroll-reveal" id="contact"><div><div class="section-heading"><span>Contact</span></div><h2>Une idée à faire avancer ?</h2></div><div class="contact-copy"><p>Je suis ouvert aux nouvelles opportunités et aux projets qui mêlent réflexion, technologie et impact concret.</p><a class="contact-detail" href="mailto:yousifalgailani62@gmail.com"><span>E-mail</span><strong>yousifalgailani62@gmail.com</strong><b>↗</b></a><a class="contact-detail" href="tel:+33667472686"><span>Téléphone</span><strong>+33 6 67 47 26 86</strong><b>↗</b></a></div></section>
+    <footer class="site-footer"><span>© <strong>Yousif Al Gailani</strong> · Tous droits réservés</span><span><a href="mentions-legales.html">Mentions légales</a> · <a href="politique-confidentialite.html">Confidentialité</a></span><a href="#accueil">Retour en haut ↑</a></footer>
   </main>
   <script>
     const menuToggle = document.getElementById('menuToggle');
@@ -317,13 +390,58 @@
     menuPanel.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 
+    document.documentElement.classList.add('js');
+    const revealItems = document.querySelectorAll('.scroll-reveal');
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+      revealItems.forEach(item => revealObserver.observe(item));
+    } else {
+      revealItems.forEach(item => item.classList.add('is-visible'));
+    }
+    document.querySelectorAll('a, button').forEach(target => {
+      target.classList.add('cursor-reactive');
+      target.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        const bounds = target.getBoundingClientRect();
+        target.style.setProperty('--spot-x', `${event.clientX - bounds.left}px`);
+        target.style.setProperty('--spot-y', `${event.clientY - bounds.top}px`);
+      });
+    });
+    document.querySelectorAll('.load-preview').forEach(button => {
+      button.addEventListener('click', () => {
+        const panel = button.closest('.embed-window');
+        const frame = panel.querySelector('iframe[data-src]');
+        frame.src = frame.dataset.src;
+        frame.hidden = false;
+        panel.querySelector('.embed-placeholder').hidden = true;
+      });
+    });
+    document.getElementById('disablePreviews').addEventListener('click', () => {
+      document.querySelectorAll('.embed-window').forEach(panel => {
+        const frame = panel.querySelector('iframe[data-src]');
+        if (!frame.hasAttribute('src')) return;
+        frame.removeAttribute('src');
+        frame.hidden = true;
+        panel.querySelector('.embed-placeholder').hidden = false;
+      });
+    });
+
     const slides = [...document.querySelectorAll('[data-slide]')];
     const dots = [...document.querySelectorAll('[data-dot]')];
+    const gallery = document.querySelector('.gallery');
     let activeSlide = 0;
     function showSlide(index) {
       activeSlide = (index + slides.length) % slides.length;
       slides.forEach((slide, i) => { slide.hidden = i !== activeSlide; });
       dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === activeSlide)));
+      gallery.classList.toggle('portrait-active', activeSlide === 1);
     }
     dots.forEach(dot => dot.addEventListener('click', () => showSlide(Number(dot.dataset.dot))));
     document.getElementById('previousSlide').addEventListener('click', () => showSlide(activeSlide - 1));
